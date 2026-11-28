@@ -3,11 +3,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
+import { useCompanyAdmins } from "@/api/admin/tanstack/use-company-admins";
 import { useAssignTrip } from "@/api/chuyen/tanstack/use-assign-trip";
 import { useCancelTrip } from "@/api/chuyen/tanstack/use-cancel-trip";
 import { useCreateTrip } from "@/api/chuyen/tanstack/use-create-trip";
 import { useDeleteTrip } from "@/api/chuyen/tanstack/use-delete-trip";
 import { usePublishTrip } from "@/api/chuyen/tanstack/use-publish-trip";
+import { useResolveIncident } from "@/api/chuyen/tanstack/use-resolve-incident";
+import { useStartIncident } from "@/api/chuyen/tanstack/use-start-incident";
 import { useTripAssignments } from "@/api/chuyen/tanstack/use-trip-assignments";
 import { useTripBookingCounts } from "@/api/chuyen/tanstack/use-trip-booking-counts";
 import { useTrips } from "@/api/chuyen/tanstack/use-trips";
@@ -38,6 +41,7 @@ import {
   type ChuyenLichPrefill,
   type ChuyenRecord,
   type ChuyenTuyenOption,
+  type NguoiXuLyOption,
   type TaiXeOption,
   type XeOption,
 } from "../_data/chuyen";
@@ -66,6 +70,7 @@ export function useChuyenBoard() {
   const routesQuery = useRoutes(companyId);
   const vehiclesQuery = useVehicles(companyId);
   const driversQuery = useDrivers(companyId, { status: "ACTIVE", size: 100 });
+  const adminsQuery = useCompanyAdmins(companyId, { status: "ACTIVE", size: 100 });
   const queryClient = useQueryClient();
   const createTrip = useCreateTrip(companyId);
   const updateTrip = useUpdateTrip(companyId);
@@ -73,6 +78,8 @@ export function useChuyenBoard() {
   const assignTrip = useAssignTrip(companyId);
   const cancelTripMutation = useCancelTrip(companyId);
   const deleteTripMutation = useDeleteTrip(companyId);
+  const startIncidentMutation = useStartIncident(companyId);
+  const resolveIncidentMutation = useResolveIncident(companyId);
 
   const [overrides, setOverrides] = useState<Record<string, Partial<ChuyenRecord>>>(
     {}
@@ -94,6 +101,15 @@ export function useChuyenBoard() {
   const resetFilters = useChuyenFiltersStore((s) => s.reset);
 
   const routes = useMemo(() => routesQuery.data ?? [], [routesQuery.data]);
+
+  const nguoiXuLyOptions: NguoiXuLyOption[] = useMemo(
+    () =>
+      (adminsQuery.data?.page.content ?? []).map((admin) => ({
+        value: admin.adminId,
+        label: admin.fullName,
+      })),
+    [adminsQuery.data]
+  );
 
   const tuyenOptions: ChuyenTuyenOption[] = useMemo(
     () =>
@@ -694,50 +710,91 @@ export function useChuyenBoard() {
     [trips, deleteTripMutation, companyId, queryClient, invalidateTrips]
   );
 
-  /* Sự cố: backend chưa có endpoint → giữ cục bộ, không persist. */
+  /* Xử lý sự cố thật qua API backend (Sprint 3.2). */
   const handleSucoNhan = useCallback(
-    (tripId: string, data: { nguoi: string; bienPhap: string }) => {
+    (
+      tripId: string,
+      data: { assignedToUserId: string; bienPhap: string; ghiChu?: string }
+    ) => {
       const trip = trips.find((item) => item.id === tripId);
-      if (trip?.suco) {
-        setOverride(trip.id, {
-          suco: {
-            ...trip.suco,
-            trangThai: "dang-xu-ly",
-            nguoiXuLy: data.nguoi,
-            bienPhap: data.bienPhap,
-          },
-        });
+      const incidentId = trip?.suco?.id;
+      if (!incidentId) {
+        setToast({ message: "Không tìm thấy mã sự cố của chuyến.", type: "error" });
+        return;
       }
-      setSucoState(null);
-      setToast({
-        message: `Đã nhận xử lý sự cố ${trip?.ma ?? ""} (lưu tạm — backend chưa hỗ trợ)`,
-        type: "success",
-      });
+      startIncidentMutation.mutate(
+        {
+          tripId,
+          incidentId,
+          payload: {
+            assignedToUserId: data.assignedToUserId,
+            plannedAction: data.bienPhap,
+            handlingNote: data.ghiChu,
+          },
+        },
+        {
+          onSuccess: () => {
+            setSucoState(null);
+            invalidateTrips();
+            void queryClient.invalidateQueries({
+              queryKey: ["dashboard-overview", companyId],
+            });
+            setToast({
+              message: `Đã nhận xử lý sự cố chuyến ${trip?.ma ?? ""}.`,
+              type: "success",
+            });
+          },
+          onError: (error) => {
+            setToast({
+              message: `Chưa nhận xử lý được sự cố: ${error.message}`,
+              type: "error",
+            });
+          },
+        }
+      );
     },
-    [trips, setOverride]
+    [trips, startIncidentMutation, invalidateTrips, queryClient, companyId]
   );
 
   const handleSucoKetQua = useCallback(
     (tripId: string, data: { bienPhapThuc: string; ketQua: string }) => {
       const trip = trips.find((item) => item.id === tripId);
-      if (trip?.suco) {
-        setOverride(trip.id, {
-          suco: {
-            ...trip.suco,
-            trangThai: "da-xu-ly",
-            bienPhapThuc: data.bienPhapThuc,
-            ketQua: data.ketQua,
-            dongLuc: new Date().toTimeString().slice(0, 5),
-          },
-        });
+      const incidentId = trip?.suco?.id;
+      if (!incidentId) {
+        setToast({ message: "Không tìm thấy mã sự cố của chuyến.", type: "error" });
+        return;
       }
-      setSucoState(null);
-      setToast({
-        message: `Đã ghi nhận kết quả và đóng sự cố ${trip?.ma ?? ""} (lưu tạm — backend chưa hỗ trợ)`,
-        type: "success",
-      });
+      resolveIncidentMutation.mutate(
+        {
+          tripId,
+          incidentId,
+          payload: {
+            actualAction: data.bienPhapThuc,
+            resolutionNote: data.ketQua,
+          },
+        },
+        {
+          onSuccess: () => {
+            setSucoState(null);
+            invalidateTrips();
+            void queryClient.invalidateQueries({
+              queryKey: ["dashboard-overview", companyId],
+            });
+            setToast({
+              message: `Đã ghi nhận kết quả và đóng sự cố chuyến ${trip?.ma ?? ""}.`,
+              type: "success",
+            });
+          },
+          onError: (error) => {
+            setToast({
+              message: `Chưa đóng được sự cố: ${error.message}`,
+              type: "error",
+            });
+          },
+        }
+      );
     },
-    [trips, setOverride]
+    [trips, resolveIncidentMutation, invalidateTrips, queryClient, companyId]
   );
 
   /* Công bố chuyến nháp (chuyển SCHEDULED, bật mở bán). */
@@ -783,6 +840,7 @@ export function useChuyenBoard() {
     tuyenOptions,
     taixeOptions,
     xeOptions,
+    nguoiXuLyOptions,
     routeDurations,
     sorted,
     pageRows,

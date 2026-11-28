@@ -29,6 +29,7 @@ export function ChuyenBoard() {
     tuyenOptions,
     taixeOptions,
     xeOptions,
+    nguoiXuLyOptions,
     routeDurations,
     sorted,
     pageRows,
@@ -196,6 +197,7 @@ export function ChuyenBoard() {
         <ChuyenSucoXuLyModal
           key={sucoState.key}
           trip={sucoTrip}
+          nguoiOptions={nguoiXuLyOptions}
           onClose={closeSuco}
           onConfirm={handleSucoNhan}
         />

@@ -11,6 +11,7 @@ export type LenhPhanCong = "chua-nhan" | "da-nhan" | "co-mat";
 export type SucoTrangThai = "mo" | "dang-xu-ly" | "da-xu-ly";
 
 export type SuCo = {
+  id?: string;
   moTa: string;
   loai: string;
   baoLuc: string;
@@ -131,11 +132,10 @@ export const LY_DO_HUY = [
   { value: "khac", label: "Lý do khác" },
 ];
 
-export const NGUOI_XU_LY_OPTIONS = [
-  "Admin trực ca",
-  "Điều hành Trần Hùng",
-  "Điều hành Lê Mai",
-];
+export type NguoiXuLyOption = {
+  value: string;
+  label: string;
+};
 
 export const BIEN_PHAP_OPTIONS: { value: string; label: string }[] = [
   { value: "Tiep tuc", label: "Tiếp tục chạy" },
