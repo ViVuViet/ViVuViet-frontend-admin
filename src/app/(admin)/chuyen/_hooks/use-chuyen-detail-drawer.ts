@@ -140,6 +140,26 @@ export function useChuyenDetailDrawer(trip: ChuyenRecord | null) {
             timeText,
           });
 
+    const sucoState = trip.suco
+      ? trip.suco.trangThai === "da-xu-ly"
+        ? {
+            title: `Sự cố: ${trip.suco.loai}`,
+            chip: "Đã xử lý",
+            chipClass: "bg-[var(--green-100)] text-[var(--green-700)]",
+          }
+        : trip.suco.trangThai === "dang-xu-ly"
+          ? {
+              title: `Sự cố: ${trip.suco.loai}`,
+              chip: "Đang xử lý",
+              chipClass: "bg-[var(--sky-100)] text-[var(--sky-700)]",
+            }
+          : {
+              title: `Sự cố: ${trip.suco.loai}`,
+              chip: "Mới báo",
+              chipClass: "bg-[var(--orange-100)] text-[var(--orange-700)]",
+            }
+      : null;
+
     return {
       timeText,
       hienThi,
@@ -160,9 +180,8 @@ export function useChuyenDetailDrawer(trip: ChuyenRecord | null) {
       canAssign,
       canCancel,
       canDelete,
-      /* Backend chi tiết chuyến chưa trả mức trễ và sự cố theo chuyến. */
       treText: null,
-      sucoState: null,
+      sucoState,
       timeline,
       footNote: FOOT_NOTE[trip.trangThai],
       veList: veList.map((ve) => ({ ...ve, flags: ticketFlagBadges(ve) })),

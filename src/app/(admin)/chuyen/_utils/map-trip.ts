@@ -65,6 +65,37 @@ const mocHuy = (iso: string | null) => {
  * ghép tài xế/xe (/assignments) và số ghế đã đặt (/bookings) vào danh sách
  * (xem use-chuyen-board.ts).
  */
+/* Ánh xạ sự cố chuyến từ backend (TripIncidentResponse) sang view-model SuCo. */
+const mapIncident = (
+  inc: TripResponse["activeIncident"]
+): ChuyenRecord["suco"] => {
+  if (!inc) return null;
+  const trangThai =
+    inc.status === "RESOLVED"
+      ? "da-xu-ly"
+      : inc.status === "IN_PROGRESS"
+        ? "dang-xu-ly"
+        : "mo";
+  const formatTime = (iso: string | null) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  };
+  return {
+    id: inc.id,
+    moTa: inc.description,
+    loai: inc.typeLabel || inc.type,
+    baoLuc: formatTime(inc.openedAt),
+    trangThai,
+    nguoiXuLy: inc.assignedToName ?? undefined,
+    bienPhap: inc.plannedAction ?? undefined,
+    bienPhapThuc: inc.actualAction ?? undefined,
+    ketQua: inc.resolutionNote ?? undefined,
+    dongLuc: inc.resolvedAt ? formatTime(inc.resolvedAt) : undefined,
+  };
+};
+
 export function mapTrip(trip: TripResponse): ChuyenRecord {
   const { ngayISO, gio } = ngayGioDiaPhuong(trip.departureAt);
   return {
@@ -93,6 +124,7 @@ export function mapTrip(trip: TripResponse): ChuyenRecord {
     huyLuc: mocHuy(trip.cancelledAt),
     lyDoHuy: trip.cancellationReason,
     moTaHuy: trip.cancellationDescription,
+    suco: mapIncident(trip.activeIncident),
     taoLuc: mocTao(trip.createdAt),
   };
 }
@@ -151,14 +183,20 @@ export function applyTripAssignment(
 }
 
 /*
- * Backend dùng java.time.LocalDateTime nên chỉ nhận "yyyy-mm-ddTHH:mm:ss"
- * (giờ địa phương, KHÔNG kèm Z/offset). Dùng toISOString() sẽ quy đổi sang UTC
- * và lệch múi giờ (01:00 → 18:00 hôm trước), nên phải format tay.
+ * Backend dùng java.time.OffsetDateTime (TIMESTAMPTZ) nên cần chuẩn ISO-8601 kèm
+ * offset múi giờ địa phương (vd. "2026-12-11T08:00:00+07:00").
  */
+const formatOffset = (d: Date) => {
+  const totalMinutes = -d.getTimezoneOffset();
+  const sign = totalMinutes >= 0 ? "+" : "-";
+  const abs = Math.abs(totalMinutes);
+  return `${sign}${pad2(Math.floor(abs / 60))}:${pad2(abs % 60)}`;
+};
+
 const localDateTime = (d: Date) =>
   `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(
     d.getHours()
-  )}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+  )}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}${formatOffset(d)}`;
 
 /* Ghép ngày (yyyy-mm-dd) + giờ (HH:mm) của form thành LocalDateTime gửi backend. */
 export function buildDepartureAt(ngayISO: string, gio: string) {

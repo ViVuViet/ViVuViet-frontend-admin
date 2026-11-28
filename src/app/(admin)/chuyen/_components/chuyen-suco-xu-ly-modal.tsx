@@ -6,8 +6,8 @@ import { Modal } from "@/components/ui/modal";
 import { FormField, Select, TextArea } from "@/components/ui/form";
 import {
   BIEN_PHAP_OPTIONS,
-  NGUOI_XU_LY_OPTIONS,
   type ChuyenRecord,
+  type NguoiXuLyOption,
 } from "../_data/chuyen";
 
 const STEP_HINT_CLASS =
@@ -15,15 +15,17 @@ const STEP_HINT_CLASS =
 
 type ChuyenSucoXuLyModalProps = {
   trip: ChuyenRecord | null;
+  nguoiOptions: NguoiXuLyOption[];
   onClose: () => void;
   onConfirm: (
     tripId: string,
-    data: { nguoi: string; bienPhap: string }
+    data: { assignedToUserId: string; bienPhap: string; ghiChu?: string }
   ) => void;
 };
 
 export function ChuyenSucoXuLyModal({
   trip,
+  nguoiOptions,
   onClose,
   onConfirm,
 }: ChuyenSucoXuLyModalProps) {
@@ -43,7 +45,11 @@ export function ChuyenSucoXuLyModal({
       (nguoi ? bienPhapRef : nguoiRef).current?.focus();
       return;
     }
-    onConfirm(trip.id, { nguoi, bienPhap });
+    onConfirm(trip.id, {
+      assignedToUserId: nguoi,
+      bienPhap,
+      ghiChu: ghiChu.trim() || undefined,
+    });
   };
 
   return (
@@ -109,10 +115,7 @@ export function ChuyenSucoXuLyModal({
               }}
               options={[
                 { value: "", label: "— Chọn người phụ trách —" },
-                ...NGUOI_XU_LY_OPTIONS.map((item) => ({
-                  value: item,
-                  label: item,
-                })),
+                ...nguoiOptions,
               ]}
             />
           </FormField>
