@@ -6,14 +6,30 @@ import type {
   VehicleSeatLayoutResponse,
 } from "./types";
 
-/* Gọi API cấu hình sơ đồ ghế của xe (tạo bản sửa đồ ghế mới, bất biến). */
-export function configureVehicleSeatsAPI(
+type BackendSeatLayoutResponse = {
+  id: string;
+  vehicleId: string;
+  name: string;
+  seats: VehicleSeatLayoutResponse["seats"];
+};
+
+/* Gọi API cấu hình sơ đồ ghế (map name -> layoutName). */
+export async function configureVehicleSeatsAPI(
   companyId: string,
   vehicleId: string,
   payload: ConfigureVehicleSeatsPayload
 ): Promise<VehicleSeatLayoutResponse> {
-  return authApi.put<VehicleSeatLayoutResponse>(
+  const res = await authApi.put<BackendSeatLayoutResponse>(
     `/bus-companies/${companyId}/vehicles/${vehicleId}/seats`,
-    wrapRequest(payload)
+    wrapRequest({
+      layoutName: payload.name,
+      seats: payload.seats,
+    })
   );
+  return {
+    vehicleId: res.vehicleId,
+    seatLayoutId: res.id,
+    name: res.name,
+    seats: res.seats ?? [],
+  };
 }

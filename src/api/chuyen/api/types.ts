@@ -48,8 +48,38 @@ export type TripResponse = {
   cancelledAt: string | null;
   cancellationReason: string | null;
   cancellationDescription: string | null;
+  assignment?: TripDetailAssignment | null;
+  seatSummary?: TripSeatSummary | null;
+  activeIncident?: TripIncidentResponse | null;
+  totalSeats?: number | null;
+  availableSeats?: number | null;
   createdAt: string;
   updatedAt: string;
+};
+
+/* Sự cố gắn với chuyến xe (Sprint 3.2). */
+export type TripIncidentResponse = {
+  id: string;
+  incidentCode: string;
+  tripId: string;
+  tripCode: string;
+  type: string;
+  typeLabel: string;
+  description: string;
+  status: "OPEN" | "IN_PROGRESS" | "RESOLVED";
+  reportedById: string;
+  reportedByName: string;
+  openedAt: string;
+  assignedToId: string | null;
+  assignedToName: string | null;
+  plannedAction: string | null;
+  handlingNote: string | null;
+  startedAt: string | null;
+  actualAction: string | null;
+  resolutionNote: string | null;
+  resolvedById: string | null;
+  resolvedByName: string | null;
+  resolvedAt: string | null;
 };
 
 /* Body tạo chuyến nháp từ tuyến mẫu (POST /bus-companies/{id}/trips). */

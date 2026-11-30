@@ -10,7 +10,7 @@ export function assignTripAPI(
   payload: AssignTripPayload
 ): Promise<TripAssignmentResponse> {
   return authApi.put<TripAssignmentResponse>(
-    `/bus-companies/${companyId}/trips/${tripId}/assignments`,
+    `/bus-companies/${companyId}/trips/${tripId}/assignment`,
     wrapRequest(payload)
   );
 }

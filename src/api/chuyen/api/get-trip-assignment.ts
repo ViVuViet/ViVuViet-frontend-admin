@@ -1,13 +1,18 @@
-import { authApi } from "../../method";
-
+import { getTripAPI } from "./get-trip";
 import type { TripAssignmentResponse } from "./types";
 
-/* Gọi API xem phân công xe và tài xế hiện tại của chuyến. */
-export function getTripAssignmentAPI(
+/* Lấy phân công xe + tài xế từ chi tiết chuyến (không gọi endpoint /assignments cũ). */
+export async function getTripAssignmentAPI(
   companyId: string,
   tripId: string
 ): Promise<TripAssignmentResponse> {
-  return authApi.get<TripAssignmentResponse>(
-    `/bus-companies/${companyId}/trips/${tripId}/assignments`
-  );
+  const detail = await getTripAPI(companyId, tripId);
+  return {
+    tripId,
+    vehicleId: detail.assignment?.vehicleId ?? null,
+    driverId: detail.assignment?.driverId ?? null,
+    driverName: detail.assignment?.driverName ?? null,
+    driverPhone: detail.assignment?.driverPhone ?? null,
+    assignedAt: detail.assignment?.assignedAt ?? null,
+  };
 }
