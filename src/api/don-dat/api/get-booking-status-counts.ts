@@ -1,31 +1,18 @@
-import { authApi } from "../../method";
-
+import { getCompanyBookingsOverviewAPI, mapStatusCounts } from "./list-bookings";
 import type {
   CompanyBookingStatusCountsResponse,
   ListBookingsQuery,
 } from "./types";
 
-/* Gọi API đếm số đơn theo từng tab trạng thái (áp dụng bộ lọc, bỏ viewStatus và phân trang). */
-export function getBookingStatusCountsAPI(
+/* Lấy số lượng đơn theo 7 tab từ API gộp GET /bus-companies/{companyId}/bookings. */
+export async function getBookingStatusCountsAPI(
   companyId: string,
-  query?: ListBookingsQuery
+  query?: Omit<ListBookingsQuery, "viewStatus" | "page" | "size">
 ): Promise<CompanyBookingStatusCountsResponse> {
-  return authApi.get<CompanyBookingStatusCountsResponse>(
-    `/bus-companies/${companyId}/bookings/status-counts`,
-    {
-      params: {
-        q: query?.q,
-        status: query?.status,
-        passengerTripStatus: query?.passengerTripStatus,
-        driverId: query?.driverId,
-        tripId: query?.tripId,
-        routeId: query?.routeId,
-        customerId: query?.customerId,
-        createdFrom: query?.createdFrom,
-        createdTo: query?.createdTo,
-        departureFrom: query?.departureFrom,
-        departureTo: query?.departureTo,
-      },
-    }
-  );
+  const res = await getCompanyBookingsOverviewAPI(companyId, {
+    ...query,
+    page: 0,
+    size: 1,
+  });
+  return mapStatusCounts(res.statusCounts);
 }

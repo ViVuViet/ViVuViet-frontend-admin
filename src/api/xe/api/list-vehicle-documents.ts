@@ -1,13 +1,11 @@
-import { authApi } from "../../method";
-
+import { getVehicleDetailAPI, mapBackendDocument } from "./get-vehicle-seats";
 import type { VehicleDocumentResponse } from "./types";
 
-/* Gọi API lấy danh sách giấy tờ hiện có của xe. */
-export function listVehicleDocumentsAPI(
+/* Gọi API chi tiết xe (1 API gộp) và trích xuất danh sách giấy tờ. */
+export async function listVehicleDocumentsAPI(
   companyId: string,
   vehicleId: string
 ): Promise<VehicleDocumentResponse[]> {
-  return authApi.get<VehicleDocumentResponse[]>(
-    `/bus-companies/${companyId}/vehicles/${vehicleId}/documents`
-  );
+  const detail = await getVehicleDetailAPI(companyId, vehicleId);
+  return (detail.documents ?? []).map(mapBackendDocument);
 }

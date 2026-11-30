@@ -1,17 +1,27 @@
-import { authApi } from "../../method";
 import type { PageResponse } from "../../types";
 
+import { getDriverDetailAPI, mapRecentTrips } from "./get-driver";
 import type { CompanyDriverTripResponse } from "./types";
 
-/* Gọi API lấy các chuyến được phân công gần đây của tài xế (phân trang). */
-export function listDriverTripsAPI(
+/* Lấy danh sách chuyến gần đây của tài xế từ API gộp GET /bus-companies/{companyId}/drivers/{driverId}. */
+export async function listDriverTripsAPI(
   companyId: string,
   driverId: string,
   page = 0,
   size = 5
 ): Promise<PageResponse<CompanyDriverTripResponse>> {
-  return authApi.get<PageResponse<CompanyDriverTripResponse>>(
-    `/bus-companies/${companyId}/drivers/${driverId}/trips`,
-    { params: { page, size } }
-  );
+  const detail = await getDriverDetailAPI(companyId, driverId);
+  const all = mapRecentTrips(detail.recentTrips);
+  const start = page * size;
+  const slice = all.slice(start, start + size);
+  const totalPages = Math.max(1, Math.ceil(all.length / size));
+  return {
+    content: slice,
+    page,
+    size,
+    totalElements: all.length,
+    totalPages,
+    first: page === 0,
+    last: page >= totalPages - 1,
+  };
 }

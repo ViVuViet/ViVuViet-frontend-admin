@@ -1,27 +1,31 @@
 "use client";
 
-import { useQueries } from "@tanstack/react-query";
+import { useMemo } from "react";
 
-import { getTripAssignmentAPI } from "../api/get-trip-assignment";
 import type { TripAssignmentResponse } from "../api/types";
+import { useTrips } from "./use-trips";
 
 /*
- * Query phân công xe + tài xế của nhiều chuyến song song.
- * Trả về map tripId → phân công để hook màn chuyến ghép vào danh sách.
+ * Đọc phân công xe + tài xế trực tiếp từ danh sách chuyến (đã nhúng assignment từ BE),
+ * loại bỏ hoàn toàn N+1 request GET /trips/{tripId}/assignments.
  */
 export function useTripAssignments(companyId: string, tripIds: string[]) {
-  return useQueries({
-    queries: tripIds.map((tripId) => ({
-      queryKey: ["company-trip-assignment", companyId, tripId],
-      queryFn: () => getTripAssignmentAPI(companyId, tripId),
-      enabled: companyId.length > 0 && tripId.length > 0,
-    })),
-    combine: (results) => {
-      const byTripId: Record<string, TripAssignmentResponse> = {};
-      results.forEach((result, index) => {
-        if (result.data) byTripId[tripIds[index]] = result.data;
-      });
-      return byTripId;
-    },
-  });
+  const { data: trips } = useTrips(companyId);
+
+  return useMemo(() => {
+    const allowed = new Set(tripIds);
+    const byTripId: Record<string, TripAssignmentResponse> = {};
+    for (const trip of trips ?? []) {
+      if (!allowed.has(trip.id) || !trip.assignment) continue;
+      byTripId[trip.id] = {
+        tripId: trip.id,
+        vehicleId: trip.assignment.vehicleId ?? null,
+        driverId: trip.assignment.driverId ?? null,
+        driverName: trip.assignment.driverName ?? null,
+        driverPhone: trip.assignment.driverPhone ?? null,
+        assignedAt: trip.assignment.assignedAt ?? null,
+      };
+    }
+    return byTripId;
+  }, [trips, tripIds]);
 }

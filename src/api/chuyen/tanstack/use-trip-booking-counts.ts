@@ -1,9 +1,9 @@
 "use client";
 
-import { useQueries } from "@tanstack/react-query";
+import { useMemo } from "react";
 
-import { getTripBookingsAPI } from "../api/get-trip-bookings";
 import type { TripPassengerBookingResponse } from "../api/types";
+import { useTrips } from "./use-trips";
 
 /* Vé đã hủy/hết hạn không còn chiếm ghế nên không tính vào số ghế đã đặt. */
 const soVeConHieuLuc = (booking: TripPassengerBookingResponse) =>
@@ -22,24 +22,23 @@ export function countBookedSeats(
 }
 
 /*
- * Query danh sách đặt vé của nhiều chuyến song song (dùng chung queryKey với
- * useTripBookings để tái sử dụng cache), trả map tripId → số ghế đã đặt.
+ * Đọc số ghế đã đặt trực tiếp từ seatSummary nhúng trong danh sách chuyến,
+ * loại bỏ hoàn toàn N+1 request GET /trips/{tripId}/bookings.
  */
 export function useTripBookingCounts(companyId: string, tripIds: string[]) {
-  return useQueries({
-    queries: tripIds.map((tripId) => ({
-      queryKey: ["company-trip-bookings", companyId, tripId],
-      queryFn: () => getTripBookingsAPI(companyId, tripId),
-      enabled: companyId.length > 0 && tripId.length > 0,
-    })),
-    combine: (results) => {
-      const byTripId: Record<string, number> = {};
-      results.forEach((result, index) => {
-        if (result.data) {
-          byTripId[tripIds[index]] = countBookedSeats(result.data);
-        }
-      });
-      return byTripId;
-    },
-  });
+  const { data: trips } = useTrips(companyId);
+
+  return useMemo(() => {
+    const allowed = new Set(tripIds);
+    const byTripId: Record<string, number> = {};
+    for (const trip of trips ?? []) {
+      if (!allowed.has(trip.id)) continue;
+      byTripId[trip.id] =
+        trip.seatSummary?.occupiedSeats ??
+        (trip.seatSummary
+          ? trip.seatSummary.confirmedSeats + trip.seatSummary.heldSeats
+          : 0);
+    }
+    return byTripId;
+  }, [trips, tripIds]);
 }

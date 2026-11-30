@@ -2,12 +2,23 @@ import { authApi } from "../../method";
 
 import type { ListVehiclesQuery, VehicleResponse } from "./types";
 
-/* Gọi API lấy danh sách xe của hãng (tìm theo biển số/mẫu xe, lọc trạng thái). */
-export function listVehiclesAPI(
+type BackendVehicleListResponse = {
+  items: VehicleResponse[];
+  summary: {
+    total: number;
+    active: number;
+    maintenance: number;
+    retired: number;
+    capacities: number[];
+  };
+};
+
+/* Gọi API lấy danh sách xe của hãng (bóc mảng items từ VehicleListResponse). */
+export async function listVehiclesAPI(
   companyId: string,
   query?: ListVehiclesQuery
 ): Promise<VehicleResponse[]> {
-  return authApi.get<VehicleResponse[]>(
+  const res = await authApi.get<BackendVehicleListResponse>(
     `/bus-companies/${companyId}/vehicles`,
     {
       params: {
@@ -16,4 +27,5 @@ export function listVehiclesAPI(
       },
     }
   );
+  return res.items ?? [];
 }
