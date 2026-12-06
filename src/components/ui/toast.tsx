@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { Icon } from "@/components/icons/icon";
+import { useToastLifecycle } from "@/hooks/use-toast-lifecycle";
 
 export type ToastData = {
   message: string;
@@ -23,25 +23,13 @@ const TOAST_ICON_CLASS: Record<ToastData["type"], string> = {
 const TOAST_CLASS =
   "fixed bottom-5 right-5 z-[90] flex max-w-[min(420px,calc(100%-32px))] items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-4 py-[13px] text-[13px] font-semibold text-[var(--slate-700)] shadow-[var(--shadow-md)] animate-[panelIn_0.28s_var(--ease)] max-[640px]:inset-x-4 max-[640px]:bottom-4 max-[640px]:max-w-none";
 
-const DURATION_MS = 3200;
-
 type ToastProps = {
   toast: ToastData | null;
   onDone: () => void;
 };
 
 export function Toast({ toast, onDone }: ToastProps) {
-  const onDoneRef = useRef(onDone);
-
-  useEffect(() => {
-    onDoneRef.current = onDone;
-  }, [onDone]);
-
-  useEffect(() => {
-    if (!toast) return;
-    const timer = window.setTimeout(() => onDoneRef.current(), DURATION_MS);
-    return () => window.clearTimeout(timer);
-  }, [toast]);
+  useToastLifecycle(toast, onDone);
 
   if (!toast) return null;
 

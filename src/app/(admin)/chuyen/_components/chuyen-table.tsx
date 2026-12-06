@@ -24,6 +24,7 @@ import {
   vietTat,
   type ChuyenRecord,
 } from "../_data/chuyen";
+import { seatBarVariant } from "../_utils/chuyen-form";
 
 const COLUMNS: { label: string; sortKey?: ChuyenSortKey; num?: boolean }[] = [
   { label: "Mã chuyến", sortKey: "ma" },
@@ -60,14 +61,6 @@ const BADGE_STACK_CLASS = "flex flex-wrap gap-1.5";
 const META_STRONG_CLASS = "font-bold text-[var(--ink)]";
 
 const PAGE_GAP = "px-0.5 font-bold text-[var(--slate-400)] max-[400px]:hidden";
-
-function seatBarVariant(trip: ChuyenRecord) {
-  if (trip.trangThai === "da-huy") return "seat-bar-fill--muted";
-  const tyLe = tyLeLapGhe(trip);
-  if (tyLe >= 100) return "seat-bar-fill--full";
-  if (tyLe >= 70) return "seat-bar-fill--warn";
-  return "";
-}
 
 type ChuyenTableProps = {
   rows: ChuyenRecord[];

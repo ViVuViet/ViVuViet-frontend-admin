@@ -1,6 +1,5 @@
 "use client";
 
-import { useRef, useState } from "react";
 import { Icon } from "@/components/icons/icon";
 import { Modal } from "@/components/ui/modal";
 import { FormField, Select, TextArea } from "@/components/ui/form";
@@ -9,6 +8,7 @@ import {
   type ChuyenRecord,
   type NguoiXuLyOption,
 } from "../_data/chuyen";
+import { useChuyenSucoXuLyForm } from "../_hooks/use-chuyen-suco-xu-ly-form";
 
 const STEP_HINT_CLASS =
   "flex gap-2.5 rounded-[var(--radius-sm)] border border-[var(--sky-100)] bg-[var(--sky-50)] p-3 text-[12px] leading-[1.55] text-[var(--slate-700)]";
@@ -29,28 +29,19 @@ export function ChuyenSucoXuLyModal({
   onClose,
   onConfirm,
 }: ChuyenSucoXuLyModalProps) {
-  const [nguoi, setNguoi] = useState("");
-  const [bienPhap, setBienPhap] = useState("");
-  const [ghiChu, setGhiChu] = useState("");
-  const [invalid, setInvalid] = useState({ nguoi: false, bienPhap: false });
-  const [error, setError] = useState<string | null>(null);
-  const nguoiRef = useRef<HTMLButtonElement>(null);
-  const bienPhapRef = useRef<HTMLButtonElement>(null);
-
-  const handleConfirm = () => {
-    if (!trip) return;
-    if (!nguoi || !bienPhap) {
-      setInvalid({ nguoi: !nguoi, bienPhap: !bienPhap });
-      setError("Chọn người xử lý và biện pháp dự kiến.");
-      (nguoi ? bienPhapRef : nguoiRef).current?.focus();
-      return;
-    }
-    onConfirm(trip.id, {
-      assignedToUserId: nguoi,
-      bienPhap,
-      ghiChu: ghiChu.trim() || undefined,
-    });
-  };
+  const {
+    nguoi,
+    bienPhap,
+    ghiChu,
+    invalid,
+    error,
+    nguoiRef,
+    bienPhapRef,
+    changeNguoi,
+    changeBienPhap,
+    changeGhiChu,
+    handleConfirm,
+  } = useChuyenSucoXuLyForm(trip, onConfirm);
 
   return (
     <Modal
@@ -108,11 +99,7 @@ export function ChuyenSucoXuLyModal({
               aria-invalid={invalid.nguoi}
               invalid={invalid.nguoi}
               placeholder="— Chọn người phụ trách —"
-              onChange={(value) => {
-                setNguoi(value);
-                setInvalid((prev) => ({ ...prev, nguoi: false }));
-                setError(null);
-              }}
+              onChange={changeNguoi}
               options={[
                 { value: "", label: "— Chọn người phụ trách —" },
                 ...nguoiOptions,
@@ -135,11 +122,7 @@ export function ChuyenSucoXuLyModal({
               aria-invalid={invalid.bienPhap}
               invalid={invalid.bienPhap}
               placeholder="— Chọn biện pháp —"
-              onChange={(value) => {
-                setBienPhap(value);
-                setInvalid((prev) => ({ ...prev, bienPhap: false }));
-                setError(null);
-              }}
+              onChange={changeBienPhap}
               options={[
                 { value: "", label: "— Chọn biện pháp —" },
                 ...BIEN_PHAP_OPTIONS.map((item) => ({
@@ -157,7 +140,7 @@ export function ChuyenSucoXuLyModal({
               rows={3}
               placeholder="Ví dụ: đã điều xe dự phòng ra km 22"
               value={ghiChu}
-              onChange={(event) => setGhiChu(event.target.value)}
+              onChange={(event) => changeGhiChu(event.target.value)}
             />
           </FormField>
 

@@ -1,4 +1,5 @@
 import type { TripStatus } from "@/api/chuyen/api/types";
+import type { ApiError } from "@/api/types";
 import type {
   DashboardDriverResponse,
   DashboardIncidentResponse,
@@ -14,6 +15,27 @@ import type { ChartPoint, StatKpi, TrendTone } from "../_data/tong-quan";
 
 export function formatVnd(value: number): string {
   return `${value.toLocaleString("vi-VN")}đ`;
+}
+
+/* Ngày hôm nay dạng "Thứ Năm, 12/11/2026" theo locale tiếng Việt. */
+export function formatToday(): string {
+  return new Date().toLocaleDateString("vi-VN", {
+    weekday: "long",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+}
+
+/* Ưu tiên thông báo lỗi thật từ backend; chỉ kèm mã HTTP khi có. */
+export function resolveMessage(
+  error: ApiError | null | undefined,
+  fallback: string
+): string {
+  if (error?.message) {
+    return error.status ? `${error.message} (HTTP ${error.status})` : error.message;
+  }
+  return fallback;
 }
 
 function rangeLabel(from: string | null, to: string | null): string {

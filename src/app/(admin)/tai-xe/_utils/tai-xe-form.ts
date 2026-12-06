@@ -91,6 +91,21 @@ export function toTaiXeFormState(taiXe: TaiXe): TaiXeFormState {
   };
 }
 
+/* Câu mô tả cho hộp thoại xác nhận khóa/mở khóa/đặt lại mật khẩu tài xế. */
+export function confirmDescription(
+  mode: TaiXeConfirmMode,
+  taiXe: TaiXe | null
+): string {
+  const name = taiXe?.ten ?? "Tài xế";
+  if (mode === "lock") {
+    return `${name} sẽ không thể được phân công chuyến mới. Các chuyến đã phân công gần đây không thay đổi.`;
+  }
+  if (mode === "unlock") {
+    return `${name} sẽ hoạt động trở lại và có thể được phân công chuyến.`;
+  }
+  return `Mật khẩu tạm mới của ${name} sẽ hiển thị một lần để bàn giao lại.`;
+}
+
 function isHangGplx(value: string): value is GplxHang {
   return (GPLX_HANG_OPTIONS as readonly string[]).includes(value);
 }
