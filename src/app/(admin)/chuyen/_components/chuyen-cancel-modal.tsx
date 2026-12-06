@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
 import { Icon } from "@/components/icons/icon";
 import { Modal } from "@/components/ui/modal";
 import { FormField, Select, TextArea } from "@/components/ui/form";
 import type { CancelTripPayload } from "@/api/chuyen/api/types";
 import { LY_DO_HUY, type ChuyenRecord } from "../_data/chuyen";
+import { useChuyenCancelForm } from "../_hooks/use-chuyen-cancel-form";
 
 type ChuyenCancelModalProps = {
   trip: ChuyenRecord | null;
@@ -20,25 +20,16 @@ export function ChuyenCancelModal({
   onConfirm,
   submitting = false,
 }: ChuyenCancelModalProps) {
-  const [lyDo, setLyDo] = useState("");
-  const [moTa, setMoTa] = useState("");
-  const [lyDoInvalid, setLyDoInvalid] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const lyDoRef = useRef<HTMLButtonElement>(null);
-
-  const handleConfirm = () => {
-    if (!trip) return;
-    if (!lyDo) {
-      setLyDoInvalid(true);
-      setError("Chọn lý do hủy trước khi xác nhận.");
-      lyDoRef.current?.focus();
-      return;
-    }
-    onConfirm({
-      reason: LY_DO_HUY.find((item) => item.value === lyDo)?.label ?? lyDo,
-      description: moTa.trim() || undefined,
-    });
-  };
+  const {
+    lyDo,
+    moTa,
+    lyDoInvalid,
+    error,
+    lyDoRef,
+    changeLyDo,
+    changeMoTa,
+    handleConfirm,
+  } = useChuyenCancelForm(trip, onConfirm);
 
   return (
     <Modal
@@ -119,13 +110,7 @@ export function ChuyenCancelModal({
               aria-invalid={lyDoInvalid}
               invalid={lyDoInvalid}
               placeholder="— Chọn lý do —"
-              onChange={(value) => {
-                setLyDo(value);
-                if (lyDoInvalid) {
-                  setLyDoInvalid(false);
-                  setError(null);
-                }
-              }}
+              onChange={changeLyDo}
               options={[
                 { value: "", label: "— Chọn lý do —" },
                 ...LY_DO_HUY.map((item) => ({
@@ -143,7 +128,7 @@ export function ChuyenCancelModal({
               rows={3}
               placeholder="Ghi rõ nguyên nhân để đối soát với khách"
               value={moTa}
-              onChange={(event) => setMoTa(event.target.value)}
+              onChange={(event) => changeMoTa(event.target.value)}
             />
           </FormField>
 

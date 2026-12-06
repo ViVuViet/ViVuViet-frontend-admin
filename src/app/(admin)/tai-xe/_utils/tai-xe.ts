@@ -56,6 +56,17 @@ export function formatNgay(value: string | null): string {
   return `${day}/${month}/${date.getFullYear()}`;
 }
 
+/* Định dạng mốc ISO thành dd/mm/yyyy HH:mm; trả "—" khi không hợp lệ. */
+export function formatDateTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  return `${day}/${month}/${date.getFullYear()} ${hours}:${minutes}`;
+}
+
 /* Số ngày còn lại tới hạn GPLX; âm nghĩa là đã quá hạn. */
 export function soNgayConLai(hanIso: string): number {
   const han = new Date(`${hanIso}T00:00:00`);

@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { Icon } from "@/components/icons/icon";
 import { FormField, TextInput } from "@/components/ui/form";
+import { useTaiXeConfirmBody } from "../_hooks/use-tai-xe-confirm-body";
 import type { TaiXe } from "../_utils/tai-xe";
-import type { TaiXeConfirmMode } from "../_utils/tai-xe-form";
+import { confirmDescription, type TaiXeConfirmMode } from "../_utils/tai-xe-form";
 
 const SUBMIT_LABEL: Record<TaiXeConfirmMode, string> = {
   lock: "Khóa tài khoản",
@@ -23,17 +23,6 @@ const ACCENT_BUTTON = "btn btn-accent";
 const DANGER_BUTTON =
   "btn bg-[var(--red-600)] text-white hover:-translate-y-px active:translate-y-0";
 
-function description(mode: TaiXeConfirmMode, taiXe: TaiXe | null): string {
-  const name = taiXe?.ten ?? "Tài xế";
-  if (mode === "lock") {
-    return `${name} sẽ không thể được phân công chuyến mới. Các chuyến đã phân công gần đây không thay đổi.`;
-  }
-  if (mode === "unlock") {
-    return `${name} sẽ hoạt động trở lại và có thể được phân công chuyến.`;
-  }
-  return `Mật khẩu tạm mới của ${name} sẽ hiển thị một lần để bàn giao lại.`;
-}
-
 type TaiXeConfirmBodyProps = {
   mode: TaiXeConfirmMode | null;
   taiXe: TaiXe | null;
@@ -49,14 +38,14 @@ export function TaiXeConfirmBody({
   onClose,
   onConfirm,
 }: TaiXeConfirmBodyProps) {
-  const [note, setNote] = useState("");
+  const { note, setNote } = useTaiXeConfirmBody();
 
   if (!mode) return null;
 
   return (
     <>
       <p className="text-[13.5px] leading-[1.55] text-[var(--slate-500)]">
-        {description(mode, taiXe)}
+        {confirmDescription(mode, taiXe)}
       </p>
 
       <FormField id="tx-confirm-note" label={NOTE_LABEL[mode]}>

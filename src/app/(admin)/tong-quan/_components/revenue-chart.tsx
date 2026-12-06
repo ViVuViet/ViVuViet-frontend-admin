@@ -1,26 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-
 import { Icon } from "@/components/icons/icon";
 import type { ChartPoint } from "../_data/tong-quan";
-
-const VIEW_W = 720;
-const VIEW_H = 260;
-const X_START = 48;
-const X_END = 704;
-const BASE_Y = 212;
-const TOP_Y = 18;
-const BAR_W = 16;
-const HIT_R = 14;
-
-const round1 = (v: number) => Math.round(v * 10) / 10;
-
-const fmtRevenue = (v: number) =>
-  v.toLocaleString("vi-VN", {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
+import {
+  BAR_W,
+  BASE_Y,
+  HIT_R,
+  TOP_Y,
+  VIEW_H,
+  VIEW_W,
+  X_END,
+  X_START,
+  fmtRevenue,
+  round1,
+  useRevenueChart,
+} from "../_hooks/use-revenue-chart";
 
 const GRID_LINE_CLASS = "stroke-[var(--border-soft)]";
 const LABEL_CLASS = "fill-[var(--slate-400)] text-[11px]";
@@ -33,61 +27,16 @@ const HIT_CLASS =
 const LEGEND_KEY_CLASS =
   "inline-flex items-center gap-2 text-xs font-semibold text-[var(--slate-600)]";
 
-type TipState = { x: number; y: number; point: ChartPoint };
-
 export function RevenueChart({ points }: { points: ChartPoint[] }) {
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const [tip, setTip] = useState<TipState | null>(null);
-
-  useEffect(() => {
-    if (!tip) return;
-    const hide = () => setTip(null);
-    window.addEventListener("scroll", hide, { passive: true });
-    window.addEventListener("resize", hide);
-    return () => {
-      window.removeEventListener("scroll", hide);
-      window.removeEventListener("resize", hide);
-    };
-  }, [tip]);
-
-  const hasRevenue = points.some((point) => point.revenue > 0);
-  const totalTrips = points.reduce((sum, point) => sum + point.trips, 0);
-
-  const geometry = useMemo(() => {
-    const n = points.length;
-    if (n === 0) return null;
-    const revMax = Math.max(1, hasRevenue ? Math.max(...points.map((p) => p.revenue)) : 1);
-    const tripMax = Math.max(1, Math.max(...points.map((p) => p.trips)));
-    const xAt = (i: number) =>
-      n > 1 ? X_START + (i * (X_END - X_START)) / (n - 1) : (X_START + X_END) / 2;
-    const revY = (v: number) =>
-      round1(BASE_Y - (v * (BASE_Y - TOP_Y)) / revMax);
-    const dots = points.map((point, i) => {
-      const barH = round1((point.trips * (BASE_Y - TOP_Y)) / tripMax);
-      return {
-        ...point,
-        x: round1(xAt(i)),
-        y: revY(point.revenue),
-        barTop: round1(BASE_Y - barH),
-        barH,
-      };
-    });
-    const linePath = `M${dots.map((d) => `${d.x} ${d.y}`).join("L")}`;
-    const areaPath = `${linePath}L${X_END} ${BASE_Y}L${X_START} ${BASE_Y}Z`;
-    return { dots, revMax, gridValues: [0, 1, 2, 3].map((k) => (revMax * k) / 3), linePath, areaPath };
-  }, [points, hasRevenue]);
-
-  const showTip = (point: ChartPoint, el: Element) => {
-    const wrap = wrapRef.current;
-    if (!wrap) return;
-    const wrapBox = wrap.getBoundingClientRect();
-    const box = el.getBoundingClientRect();
-    const x = Math.max(
-      76,
-      Math.min(box.left - wrapBox.left + box.width / 2, wrapBox.width - 76)
-    );
-    setTip({ x, y: box.top - wrapBox.top, point });
-  };
+  const {
+    wrapRef,
+    tip,
+    setTip,
+    hasRevenue,
+    totalTrips,
+    geometry,
+    showTip,
+  } = useRevenueChart(points);
 
   return (
     <article className="tq-panel">

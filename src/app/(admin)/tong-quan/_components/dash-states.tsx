@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons/icon";
 import type { ApiError } from "@/api/types";
+import { resolveMessage } from "../_utils/map-dashboard";
 
 type DashStatesProps = {
   error?: ApiError | null;
@@ -21,14 +22,6 @@ const COPY = {
   linkHref: "/chuyen",
   linkText: "Báo cáo sự cố",
 } as const;
-
-/* Ưu tiên thông báo lỗi thật từ backend; chỉ kèm mã HTTP khi có. */
-function resolveMessage(error?: ApiError | null): string {
-  if (error?.message) {
-    return error.status ? `${error.message} (HTTP ${error.status})` : error.message;
-  }
-  return COPY.message;
-}
 
 const STATE_CLASS = "py-[clamp(36px,6vw,72px)] text-center";
 
@@ -51,7 +44,7 @@ export function DashStates({ error, onReload }: DashStatesProps) {
         <Icon name={COPY.icon} className="h-[27px] w-[27px] flex-none" />
       </span>
       <h2 className={TITLE_CLASS}>{COPY.title}</h2>
-      <p className={MESSAGE_CLASS}>{resolveMessage(error)}</p>
+      <p className={MESSAGE_CLASS}>{resolveMessage(error, COPY.message)}</p>
       <div className={ACTION_CLASS}>
         <button type="button" className="btn btn-primary" onClick={onReload}>
           {COPY.actionText}

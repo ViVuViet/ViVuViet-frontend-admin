@@ -6,6 +6,7 @@ import type { CompanyDriverTripResponse } from "@/api/tai-xe/api/types";
 import {
   TRANG_THAI_TAI_XE_LABEL,
   daHetHan,
+  formatDateTime,
   formatNgay,
   laSapHetHan,
   soNgayConLai,
@@ -55,16 +56,6 @@ const TRIP_LIST = "grid gap-2";
 
 const TRIP_ITEM =
   "flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5";
-
-function formatDateTime(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-  const day = String(date.getDate()).padStart(2, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-  return `${day}/${month}/${date.getFullYear()} ${hours}:${minutes}`;
-}
 
 export function TaiXeDetailModal({
   taiXe,

@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/icons/icon";
+import { formatToday } from "../_utils/map-dashboard";
 
 const HEAD_CLASS =
   "mb-5 flex items-end justify-between gap-4 max-[640px]:flex-col max-[640px]:items-stretch";
@@ -14,16 +15,6 @@ const TITLE_CLASS =
   "mt-1.5 text-[clamp(1.7rem,2.6vw,2.2rem)] font-extrabold leading-[1.12] tracking-[-0.03em] text-[var(--ink)]";
 
 const LEAD_CLASS = "mt-1.5 text-sm text-[var(--slate-500)]";
-
-/* Ngày hôm nay dạng "Thứ Năm, 12/11/2026" theo locale tiếng Việt. */
-function formatToday(): string {
-  return new Date().toLocaleDateString("vi-VN", {
-    weekday: "long",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
-}
 
 export function DashHead({ onRefresh }: { onRefresh: () => void }) {
   const today = formatToday();

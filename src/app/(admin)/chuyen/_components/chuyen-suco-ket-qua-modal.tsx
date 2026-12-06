@@ -1,12 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
 import { Modal } from "@/components/ui/modal";
 import { FormField, Select, TextArea } from "@/components/ui/form";
 import {
   BIEN_PHAP_OPTIONS,
   type ChuyenRecord,
 } from "../_data/chuyen";
+import { useChuyenSucoKetQuaForm } from "../_hooks/use-chuyen-suco-ket-qua-form";
 
 type ChuyenSucoKetQuaModalProps = {
   trip: ChuyenRecord | null;
@@ -22,23 +22,17 @@ export function ChuyenSucoKetQuaModal({
   onClose,
   onConfirm,
 }: ChuyenSucoKetQuaModalProps) {
-  const [bienPhapThuc, setBienPhapThuc] = useState("");
-  const [ketQua, setKetQua] = useState("");
-  const [invalid, setInvalid] = useState({ bienPhapThuc: false, ketQua: false });
-  const [error, setError] = useState<string | null>(null);
-  const bienPhapRef = useRef<HTMLButtonElement>(null);
-  const ketQuaRef = useRef<HTMLTextAreaElement>(null);
-
-  const handleConfirm = () => {
-    if (!trip) return;
-    if (!bienPhapThuc || !ketQua.trim()) {
-      setInvalid({ bienPhapThuc: !bienPhapThuc, ketQua: !ketQua.trim() });
-      setError("Chọn biện pháp thực tế và ghi kết quả xử lý.");
-      (bienPhapThuc ? ketQuaRef : bienPhapRef).current?.focus();
-      return;
-    }
-    onConfirm(trip.id, { bienPhapThuc, ketQua: ketQua.trim() });
-  };
+  const {
+    bienPhapThuc,
+    ketQua,
+    invalid,
+    error,
+    bienPhapRef,
+    ketQuaRef,
+    changeBienPhap,
+    changeKetQua,
+    handleConfirm,
+  } = useChuyenSucoKetQuaForm(trip, onConfirm);
 
   return (
     <Modal
@@ -88,11 +82,7 @@ export function ChuyenSucoKetQuaModal({
               aria-invalid={invalid.bienPhapThuc}
               invalid={invalid.bienPhapThuc}
               placeholder="— Chọn biện pháp đã thực hiện —"
-              onChange={(value) => {
-                setBienPhapThuc(value);
-                setInvalid((prev) => ({ ...prev, bienPhapThuc: false }));
-                setError(null);
-              }}
+              onChange={changeBienPhap}
               options={[
                 { value: "", label: "— Chọn biện pháp đã thực hiện —" },
                 ...BIEN_PHAP_OPTIONS.map((item) => ({
@@ -118,11 +108,7 @@ export function ChuyenSucoKetQuaModal({
               value={ketQua}
               aria-invalid={invalid.ketQua}
               invalid={invalid.ketQua}
-              onChange={(event) => {
-                setKetQua(event.target.value);
-                setInvalid((prev) => ({ ...prev, ketQua: false }));
-                setError(null);
-              }}
+              onChange={(event) => changeKetQua(event.target.value)}
             />
           </FormField>
 

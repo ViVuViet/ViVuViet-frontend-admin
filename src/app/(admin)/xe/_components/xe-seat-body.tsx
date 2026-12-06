@@ -9,7 +9,7 @@ import {
   SEAT_LIMITS,
   type XeSeatTarget,
 } from "../_data/seats";
-import { useXeSeatForm } from "../_hooks/use-xe-seat-form";
+import { useXeSeatBody } from "../_hooks/use-xe-seat-body";
 
 const CELL_BASE = [
   "flex h-11 min-w-0 items-center justify-center gap-1 rounded-[var(--radius-xs)]",
@@ -58,10 +58,6 @@ const FOOTER_CLASS = [
 const SWATCH_CLASS =
   "inline-block h-3.5 w-3.5 flex-none rounded-[4px] border";
 
-function clampDim(value: number, min: number, max: number) {
-  return Math.min(Math.max(value, min), max);
-}
-
 type XeSeatBodyProps = {
   companyId: string;
   target: XeSeatTarget;
@@ -94,24 +90,13 @@ export function XeSeatBody({
     paintAll,
     clearAll,
     submit,
-  } = useXeSeatForm({
-    companyId,
-    vehicleId: target.vehicleId,
-    onSaved,
-  });
-
-  const setDim = (
-    field: "rows" | "cols",
-    raw: string,
-    min: number,
-    max: number
-  ) => {
-    const parsed = Number(raw);
-    const value = Number.isFinite(parsed)
-      ? clampDim(Math.round(parsed), min, max)
-      : min;
-    patchState({ [field]: value });
-  };
+    rowsDraft,
+    colsDraft,
+    setRowsDraft,
+    setColsDraft,
+    onDimChange,
+    onDimBlur,
+  } = useXeSeatBody({ companyId, target, onSaved });
 
   return (
     <form
@@ -150,11 +135,21 @@ export function XeSeatBody({
             min={SEAT_LIMITS.rows.min}
             max={SEAT_LIMITS.rows.max}
             disabled={!ready}
-            value={state.rows}
+            value={rowsDraft}
             onChange={(event) =>
-              setDim(
+              onDimChange(
                 "rows",
                 event.target.value,
+                setRowsDraft,
+                SEAT_LIMITS.rows.min,
+                SEAT_LIMITS.rows.max
+              )
+            }
+            onBlur={(event) =>
+              onDimBlur(
+                "rows",
+                event.target.value,
+                setRowsDraft,
                 SEAT_LIMITS.rows.min,
                 SEAT_LIMITS.rows.max
               )
@@ -168,11 +163,21 @@ export function XeSeatBody({
             min={SEAT_LIMITS.columns.min}
             max={SEAT_LIMITS.columns.max}
             disabled={!ready}
-            value={state.cols}
+            value={colsDraft}
             onChange={(event) =>
-              setDim(
+              onDimChange(
                 "cols",
                 event.target.value,
+                setColsDraft,
+                SEAT_LIMITS.columns.min,
+                SEAT_LIMITS.columns.max
+              )
+            }
+            onBlur={(event) =>
+              onDimBlur(
+                "cols",
+                event.target.value,
+                setColsDraft,
                 SEAT_LIMITS.columns.min,
                 SEAT_LIMITS.columns.max
               )

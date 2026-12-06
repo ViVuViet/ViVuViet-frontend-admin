@@ -4,17 +4,14 @@ import { Modal } from "@/components/ui/modal";
 import {
   coTheCongBo,
   coTheSua,
-  homNayISO,
   type ChuyenFormTarget,
   type ChuyenRecord,
   type ChuyenTuyenOption,
   type TaiXeOption,
   type XeOption,
 } from "../_data/chuyen";
-import type {
-  ChuyenFormFields,
-  ChuyenFormValues,
-} from "../_hooks/use-chuyen-form";
+import type { ChuyenFormValues } from "../_hooks/use-chuyen-form";
+import { toFormState } from "../_utils/chuyen-form";
 import { ChuyenFormBody } from "./chuyen-form-body";
 
 type ChuyenFormModalProps = {
@@ -33,27 +30,6 @@ type ChuyenFormModalProps = {
     publish: boolean
   ) => void;
 };
-
-function toFormState(target: ChuyenFormTarget): ChuyenFormFields {
-  if (target.mode === "edit") {
-    const trip = target.trip;
-    return {
-      tuyen: trip.tuyenId,
-      ngay: trip.ngayISO,
-      gio: trip.gio,
-      xe: trip.xeId ?? "",
-      taixe: trip.taixeId ?? "",
-    };
-  }
-  const prefill = target.prefill ?? {};
-  return {
-    tuyen: "",
-    ngay: prefill.ngayISO ?? homNayISO(),
-    gio: prefill.gio ?? "",
-    xe: prefill.xe ?? "",
-    taixe: prefill.taixe ?? "",
-  };
-}
 
 export function ChuyenFormModal({
   target,

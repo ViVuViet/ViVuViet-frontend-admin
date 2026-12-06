@@ -1,53 +1,27 @@
 "use client";
 
-import { useMemo, useState } from "react";
-
 import { Icon } from "@/components/icons/icon";
 import { formatMillions } from "../_data/doanh-thu";
-import { useDoanhThuReport } from "../_hooks/use-doanh-thu-report";
-
-const X0 = 48;
-const X1 = 704;
-const Y_TOP = 20;
-const Y_BASE = 208;
-const SPAN_X = X1 - X0;
-const SPAN_Y = Y_BASE - Y_TOP;
+import {
+  SPAN_X,
+  SPAN_Y,
+  X0,
+  X1,
+  Y_BASE,
+  useRevenueChart,
+} from "../_hooks/use-revenue-chart";
 
 export function RevenueChart() {
-  const { report, isLoading } = useDoanhThuReport();
-  const [hovered, setHovered] = useState<number | null>(null);
-
-  const days = useMemo(() => report?.days ?? [], [report]);
-  const n = days.length;
-
-  const geometry = useMemo(() => {
-    if (n === 0) return null;
-    const maxVnd = Math.max(...days.map((d) => d.vnd));
-    const top = Math.max(1, Math.ceil(maxVnd / 1000000));
-    const xAt = (i: number) =>
-      n > 1 ? X0 + (i * SPAN_X) / (n - 1) : (X0 + X1) / 2;
-    const yAt = (vnd: number) => Y_BASE - (vnd / 1000000 / top) * SPAN_Y;
-    const points = days.map((d, i) => ({ x: xAt(i), y: yAt(d.vnd) }));
-    const linePath = points
-      .map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`)
-      .join(" ");
-    const areaPath =
-      n > 1
-        ? `${linePath} L${points[n - 1].x},${Y_BASE} L${points[0].x},${Y_BASE} Z`
-        : null;
-    const step = Math.max(1, Math.round(n / 10));
-    const labelIdx: number[] = [];
-    for (let i = 0; i < n; i += 1) {
-      if (i % step === 0) labelIdx.push(i);
-    }
-    if (labelIdx[labelIdx.length - 1] !== n - 1) labelIdx.push(n - 1);
-    return { top, points, linePath, areaPath, labelIdx };
-  }, [days, n]);
-
-  const hoveredPoint =
-    hovered !== null && geometry && days[hovered]
-      ? { x: geometry.points[hovered].x, y: geometry.points[hovered].y, day: days[hovered] }
-      : null;
+  const {
+    report,
+    isLoading,
+    days,
+    n,
+    geometry,
+    hovered,
+    setHovered,
+    hoveredPoint,
+  } = useRevenueChart();
 
   return (
     <article className="admin-card">
