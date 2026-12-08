@@ -82,7 +82,7 @@ describe("validateTuyenDuongForm", () => {
     expect(validateTuyenDuongForm(form({ price: "0" }), []).values).not.toBeNull();
   });
 
-  it.fails(
+  it(
     "BUG-ADM-02: khoảng cách/thời lượng/giá không phải số phải bị từ chối",
     () => {
       expect(validateTuyenDuongForm(form({ km: "abc" }), []).invalid.km).toBe(
