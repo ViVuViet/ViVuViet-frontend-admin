@@ -105,15 +105,15 @@ export function validateTuyenDuongForm(
     invalid.destination = true;
     errors.push("Điểm đến phải khác điểm đi.");
   }
-  if (!state.km || km <= 0) {
+  if (!state.km || !Number.isFinite(km) || km <= 0) {
     invalid.km = true;
     errors.push("Khoảng cách phải lớn hơn 0.");
   }
-  if (!state.min || min <= 0) {
+  if (!state.min || !Number.isFinite(min) || min <= 0) {
     invalid.min = true;
     errors.push("Thời lượng phải lớn hơn 0.");
   }
-  if (!state.price || price < 0) {
+  if (!state.price || !Number.isFinite(price) || price < 0) {
     invalid.price = true;
     errors.push("Giá vé mặc định không được âm.");
   }
