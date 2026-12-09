@@ -1,6 +1,5 @@
 /* Style riêng màn Quản lý khách hàng: avatar khách dùng ở cả bảng lẫn
-   hộp thoại chi tiết, khối cảnh báo khóa dùng ở chi tiết
-   và chế độ thẻ dọc của bảng trên màn nhỏ. */
+   hộp thoại chi tiết và chế độ thẻ dọc của bảng trên màn nhỏ. */
 
 .kh-table {
   min-width: 880px;
@@ -40,25 +39,6 @@
   background: var(--navy-800);
   color: #fff;
   box-shadow: none;
-}
-
-.kh-warn {
-  display: flex;
-  gap: 10px;
-  padding: 13px 15px;
-  border: 1px solid var(--orange-100);
-  border-radius: 12px;
-  background: var(--orange-50);
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--orange-700);
-}
-
-.kh-warn .icon {
-  flex: none;
-  width: 19px;
-  height: 19px;
-  margin-top: 1px;
 }
 
 @media (max-width: 640px) {

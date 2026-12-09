@@ -25,7 +25,6 @@ export function useCustomers(
       "company-customers",
       companyId,
       query?.q,
-      query?.accountStatus,
       query?.bookingStatus,
     ],
     queryFn: () => listCustomersAPI(companyId, query),

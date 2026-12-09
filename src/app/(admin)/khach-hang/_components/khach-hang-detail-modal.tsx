@@ -4,11 +4,8 @@ import Link from "next/link";
 import { Icon } from "@/components/icons/icon";
 import { Modal } from "@/components/ui/modal";
 import {
-  TRANG_THAI_TAI_KHOAN_BADGE,
-  TRANG_THAI_TAI_KHOAN_LABEL,
   VE_TRANG_THAI_BADGE,
   formatVnd,
-  laTaiKhoanBiKhoa,
   vietTatHoTen,
   type KhachHang,
 } from "../_data/customers";
@@ -39,8 +36,7 @@ export function KhachHangDetailModal({
   ticketsLoading = false,
   onClose,
 }: KhachHangDetailModalProps) {
-  const locked = laTaiKhoanBiKhoa(khachHang.trangThai);
-
+  /* Backend chưa trả ngày tạo tài khoản → hiển thị "—" thay vì mốc đặt vé. */
   const ngayTaoTaiKhoan = khachHang.ngayTaoTaiKhoan ?? "—";
 
   const infoItems = [
@@ -62,19 +58,13 @@ export function KhachHangDetailModal({
             {vietTatHoTen(khachHang.ten)}
           </span>
           <span className="block min-w-0">
-            <span className="flex flex-wrap items-center gap-2">
-              <span className="text-[19px] font-extrabold leading-[1.2] tracking-[-0.02em] text-[var(--ink)]">
-                {khachHang.ten}
-              </span>
-              <span
-                className={`badge ${TRANG_THAI_TAI_KHOAN_BADGE[khachHang.trangThai]}`}
-              >
-                {locked && <Icon name="i-lock" />}
-                {TRANG_THAI_TAI_KHOAN_LABEL[khachHang.trangThai]}
-              </span>
+            <span className="block text-[19px] font-extrabold leading-[1.2] tracking-[-0.02em] text-[var(--ink)]">
+              {khachHang.ten}
             </span>
             <span className="mt-0.5 block text-[12.5px] font-medium text-[var(--slate-500)] [font-family:var(--font-body)]">
-              Tham gia {ngayTaoTaiKhoan} · {khachHang.veDaDat} đơn đã đặt
+              {ngayTaoTaiKhoan !== "—"
+                ? `Tham gia ${ngayTaoTaiKhoan} · ${khachHang.veDaDat} đơn đã đặt`
+                : `${khachHang.veDaDat} đơn đã đặt`}
             </span>
           </span>
         </div>
@@ -88,21 +78,6 @@ export function KhachHangDetailModal({
           </li>
         ))}
       </ul>
-
-      {locked && (
-        <div className="kh-warn" role="note">
-          <Icon name="i-lock" />
-          <p>
-            <strong>
-              {`Tài khoản ${TRANG_THAI_TAI_KHOAN_LABEL[khachHang.trangThai].toLowerCase()}.`}
-            </strong>{" "}
-            <span>
-              Khách không thể đăng nhập và đặt vé mới cho tới khi tài khoản hoạt
-              động lại.
-            </span>
-          </p>
-        </div>
-      )}
 
       <section className="grid gap-2.5">
         <div className="flex flex-wrap items-center justify-between gap-3">

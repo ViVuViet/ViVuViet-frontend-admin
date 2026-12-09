@@ -29,7 +29,6 @@ export async function listCustomersAPI(
     fullName: c.fullName,
     email: c.email ?? "",
     phone: c.phone ?? "",
-    accountStatus: "ACTIVE",
     bookingCount: c.bookingCount ?? 0,
     lastBookingAt: c.lastBookingAt,
   }));

@@ -31,10 +31,13 @@ export async function getCustomerAPI(
     fullName: c.fullName,
     email: c.email ?? "",
     phone: c.phone ?? "",
-    accountStatus: "ACTIVE",
     phoneVerifiedAt: null,
-    createdAt: c.lastBookingAt ?? "",
-    updatedAt: c.lastBookingAt ?? "",
+    /*
+     * Backend chưa trả ngày tạo/ cập nhật tài khoản khách. Để trống để UI hiển
+     * thị "—" thay vì gán nhầm mốc đặt vé gần nhất vào "Ngày tạo tài khoản".
+     */
+    createdAt: "",
+    updatedAt: "",
     bookings: raw.bookings ?? [],
   };
 }

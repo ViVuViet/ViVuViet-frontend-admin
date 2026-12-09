@@ -271,10 +271,12 @@ export function mapTopRoutes(routes: DashboardRouteResponse[]): TopRouteRow[] {
     tripCount: route.tripCount,
     passengerCount: route.passengerCount,
     revenue: route.revenue,
+    /*
+     * Backend đã trả `occupancyRate` là phần trăm (Math.round(tickets*100/seats)),
+     * nên chỉ làm tròn, KHÔNG nhân thêm 100.
+     */
     occupancy:
-      route.occupancyRate === null
-        ? null
-        : Math.round(route.occupancyRate * 100),
+      route.occupancyRate === null ? null : Math.round(route.occupancyRate),
   }));
 }
 

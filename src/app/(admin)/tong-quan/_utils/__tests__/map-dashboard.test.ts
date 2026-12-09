@@ -105,7 +105,7 @@ describe("mapTopDrivers / mapTopRoutes", () => {
     expect(rows[0]).toMatchObject({ initials: "VT", name: "Nguyễn Văn Tài" });
   });
 
-  it("occupancyRate null giữ null, ngược lại nhân 100 và làm tròn", () => {
+  it("occupancyRate null giữ null, ngược lại dùng thẳng phần trăm backend (không nhân 100)", () => {
     const route = (overrides: Partial<DashboardRouteResponse>) =>
       ({
         routeId: "r1",
@@ -120,7 +120,9 @@ describe("mapTopDrivers / mapTopRoutes", () => {
       }) satisfies DashboardRouteResponse;
 
     expect(mapTopRoutes([route({ occupancyRate: null })])[0].occupancy).toBeNull();
-    expect(mapTopRoutes([route({ occupancyRate: 0.333 })])[0].occupancy).toBe(33);
+    /* BUG-ADM-12: backend đã trả 75 (%), không được thành 7500. */
+    expect(mapTopRoutes([route({ occupancyRate: 75 })])[0].occupancy).toBe(75);
+    expect(mapTopRoutes([route({ occupancyRate: 42.4 })])[0].occupancy).toBe(42);
   });
 });
 
