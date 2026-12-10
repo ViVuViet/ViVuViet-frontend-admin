@@ -10,6 +10,7 @@ import { useChuyenSucoKetQuaForm } from "../_hooks/use-chuyen-suco-ket-qua-form"
 
 type ChuyenSucoKetQuaModalProps = {
   trip: ChuyenRecord | null;
+  submitting?: boolean;
   onClose: () => void;
   onConfirm: (
     tripId: string,
@@ -19,6 +20,7 @@ type ChuyenSucoKetQuaModalProps = {
 
 export function ChuyenSucoKetQuaModal({
   trip,
+  submitting = false,
   onClose,
   onConfirm,
 }: ChuyenSucoKetQuaModalProps) {
@@ -52,15 +54,21 @@ export function ChuyenSucoKetQuaModal({
       }
       footer={
         <>
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={onClose}
+            disabled={submitting}
+          >
             Đóng
           </button>
           <button
             type="button"
             className="btn btn-primary"
             onClick={handleConfirm}
+            disabled={submitting}
           >
-            Ghi nhận và đóng sự cố
+            {submitting ? "Đang xử lý..." : "Ghi nhận và đóng sự cố"}
           </button>
         </>
       }

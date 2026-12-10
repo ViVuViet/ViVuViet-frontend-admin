@@ -154,6 +154,21 @@ export function lenhTuTrangThaiPhanCong(
 }
 
 /*
+ * Trạng thái "lệnh" sau khi LƯU phân công, mô phỏng backend
+ * (TripServiceImpl.assignTrip): đổi tài xế → tạo phân công mới ở ASSIGNED
+ * ("chưa nhận"); giữ nguyên tài xế → giữ nguyên trạng thái đã có. Không đủ
+ * xe+tài xế → không có lệnh.
+ */
+export function lenhSauPhanCong(
+  driverChanged: boolean,
+  coXeVaTaiXe: boolean,
+  lenhHienTai: LenhPhanCong | null
+): LenhPhanCong | null {
+  if (!coXeVaTaiXe) return null;
+  return driverChanged ? "chua-nhan" : (lenhHienTai ?? "chua-nhan");
+}
+
+/*
  * Ghép phân công xe + tài xế (và trạng thái nhận lệnh) vào chuyến.
  * Phân công REJECTED/REPLACED được backend coi như chưa phân công.
  */

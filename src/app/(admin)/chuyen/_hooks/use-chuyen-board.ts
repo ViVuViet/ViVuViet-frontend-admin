@@ -50,6 +50,7 @@ import {
   applyTripAssignment,
   buildDepartureAt,
   buildExpectedArrivalAt,
+  lenhSauPhanCong,
   mapTrips,
 } from "../_utils/map-trip";
 import { useChuyenTabTrips } from "./use-chuyen-tab-trips";
@@ -442,13 +443,19 @@ export function useChuyenBoard() {
       if (assignmentSaved) {
         const xe = values.xe ? (xeById[values.xe] ?? null) : null;
         const taixe = values.taixe ? (taixeById[values.taixe] ?? null) : null;
+        /* Đổi tài xế → backend tạo phân công mới (chưa nhận lệnh). */
+        const driverChanged = (trip?.taixeId ?? null) !== (values.taixe || null);
         patch.taixeId = values.taixe || null;
         patch.taixe = taixe?.name ?? null;
         patch.xeId = values.xe || null;
         patch.xeBienSo = xe?.plateNumber ?? null;
         patch.xeLoai = xe ? `${xe.model} · ${xe.capacity} chỗ` : null;
         patch.sucChua = xe ? xe.capacity : (trip?.sucChua ?? 0);
-        patch.lenh = values.taixe && values.xe ? (trip?.lenh ?? "chua-nhan") : null;
+        patch.lenh = lenhSauPhanCong(
+          driverChanged,
+          Boolean(values.taixe && values.xe),
+          trip?.lenh ?? null
+        );
       } else if (trip) {
         /* Phân công thất bại: giữ nguyên xe/tài xế đang có trên server. */
         patch.taixeId = trip.taixeId;
@@ -716,6 +723,8 @@ export function useChuyenBoard() {
       tripId: string,
       data: { assignedToUserId: string; bienPhap: string; ghiChu?: string }
     ) => {
+      /* Chặn double-submit: bấm "Nhận xử lý" lần hai khi mutation còn chạy. */
+      if (startIncidentMutation.isPending) return;
       const trip = trips.find((item) => item.id === tripId);
       const incidentId = trip?.suco?.id;
       if (!incidentId) {
@@ -758,6 +767,8 @@ export function useChuyenBoard() {
 
   const handleSucoKetQua = useCallback(
     (tripId: string, data: { bienPhapThuc: string; ketQua: string }) => {
+      /* Chặn double-submit: bấm "Ghi nhận và đóng sự cố" lần hai khi đang chạy. */
+      if (resolveIncidentMutation.isPending) return;
       const trip = trips.find((item) => item.id === tripId);
       const incidentId = trip?.suco?.id;
       if (!incidentId) {
@@ -859,6 +870,9 @@ export function useChuyenBoard() {
       assignTrip.isPending,
     sucoTrip,
     sucoState,
+    /* Chặn gửi trùng khi đang nhận xử lý / ghi kết quả sự cố. */
+    sucoSaving:
+      startIncidentMutation.isPending || resolveIncidentMutation.isPending,
     formState,
     toast,
     setToast,

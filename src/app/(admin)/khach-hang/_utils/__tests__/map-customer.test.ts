@@ -17,7 +17,6 @@ describe("mapCustomer — danh sách khách hàng", () => {
       ngayTaoTaiKhoan: null,
       veDaDat: 3,
       tongChiTieu: 0,
-      trangThai: "ACTIVE",
       lichSuVe: [],
     });
   });
@@ -29,6 +28,10 @@ describe("mapCustomer — danh sách khách hàng", () => {
     expect(
       mapCustomer(makeCustomer({ lastBookingAt: "abc" })).datGanNhat,
     ).toBe("—");
+  });
+
+  it("không gán trạng thái tài khoản vì backend không cung cấp (BUG-ADM-07)", () => {
+    expect(mapCustomer(makeCustomer())).not.toHaveProperty("trangThai");
   });
 });
 

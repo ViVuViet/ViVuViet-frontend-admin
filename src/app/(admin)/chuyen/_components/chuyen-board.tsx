@@ -43,6 +43,7 @@ export function ChuyenBoard() {
     formPending,
     sucoTrip,
     sucoState,
+    sucoSaving,
     formState,
     toast,
     setToast,
@@ -198,6 +199,7 @@ export function ChuyenBoard() {
           key={sucoState.key}
           trip={sucoTrip}
           nguoiOptions={nguoiXuLyOptions}
+          submitting={sucoSaving}
           onClose={closeSuco}
           onConfirm={handleSucoNhan}
         />
@@ -207,6 +209,7 @@ export function ChuyenBoard() {
         <ChuyenSucoKetQuaModal
           key={sucoState.key}
           trip={sucoTrip}
+          submitting={sucoSaving}
           onClose={closeSuco}
           onConfirm={handleSucoKetQua}
         />

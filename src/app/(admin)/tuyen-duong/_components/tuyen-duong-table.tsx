@@ -36,6 +36,8 @@ type TuyenDuongTableProps = {
   rows: TuyenDuong[];
   page: number;
   pageCount: number;
+  /* Đang có mutation đổi trạng thái chạy → khóa công tắc để chặn double-click. */
+  toggling?: boolean;
   onToggle: (route: TuyenDuong) => void;
   onEdit: (route: TuyenDuong) => void;
 };
@@ -44,6 +46,7 @@ export function TuyenDuongTable({
   rows,
   page,
   pageCount,
+  toggling = false,
   onToggle,
   onEdit,
 }: TuyenDuongTableProps) {
@@ -124,6 +127,7 @@ export function TuyenDuongTable({
                         }
                         className={`${SWITCH_CLASS} ${route.active ? SWITCH_ON_CLASS : SWITCH_OFF_CLASS}`}
                         onClick={() => onToggle(route)}
+                        disabled={toggling}
                       />
                       <span
                         className={`badge ${route.active ? "badge--green" : "badge--orange"}`}

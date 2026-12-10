@@ -26,6 +26,7 @@ type XeFormBodyProps = {
   isEdit: boolean;
   excludeId?: string;
   capacityLocked: boolean;
+  saving: boolean;
   vehicles: Xe[];
   onClose: () => void;
   onSave: (values: XeFormValues) => void;
@@ -36,6 +37,7 @@ export function XeFormBody({
   isEdit,
   excludeId,
   capacityLocked,
+  saving,
   vehicles,
   onClose,
   onSave,
@@ -49,7 +51,7 @@ export function XeFormBody({
     bienSoRef,
     loaiXeRef,
     soChoRef,
-  } = useXeForm({ initial, vehicles, excludeId, onSave });
+  } = useXeForm({ initial, vehicles, excludeId, saving, onSave });
 
   return (
     <form className="grid gap-3.5" noValidate onSubmit={handleSubmit}>
@@ -143,10 +145,19 @@ export function XeFormBody({
       </p>
 
       <div className={FOOTER_CLASS}>
-        <button type="button" className="btn btn-ghost" onClick={onClose}>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={onClose}
+          disabled={saving}
+        >
           Hủy
         </button>
-        <button type="submit" className="btn btn-primary">
+        <button
+          type="submit"
+          className={`btn btn-primary${saving ? " is-loading" : ""}`}
+          disabled={saving}
+        >
           {isEdit ? "Lưu thay đổi" : "Lưu xe"}
         </button>
       </div>

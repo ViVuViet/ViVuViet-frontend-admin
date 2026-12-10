@@ -16,6 +16,7 @@ const STEP_HINT_CLASS =
 type ChuyenSucoXuLyModalProps = {
   trip: ChuyenRecord | null;
   nguoiOptions: NguoiXuLyOption[];
+  submitting?: boolean;
   onClose: () => void;
   onConfirm: (
     tripId: string,
@@ -26,6 +27,7 @@ type ChuyenSucoXuLyModalProps = {
 export function ChuyenSucoXuLyModal({
   trip,
   nguoiOptions,
+  submitting = false,
   onClose,
   onConfirm,
 }: ChuyenSucoXuLyModalProps) {
@@ -61,15 +63,21 @@ export function ChuyenSucoXuLyModal({
       }
       footer={
         <>
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={onClose}
+            disabled={submitting}
+          >
             Đóng
           </button>
           <button
             type="button"
             className="btn btn-primary"
             onClick={handleConfirm}
+            disabled={submitting}
           >
-            Nhận xử lý
+            {submitting ? "Đang xử lý..." : "Nhận xử lý"}
           </button>
         </>
       }

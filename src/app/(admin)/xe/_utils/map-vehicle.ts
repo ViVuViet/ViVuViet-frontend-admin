@@ -27,7 +27,7 @@ export function mapVehicle(vehicle: VehicleResponse): Xe {
     bienSo: vehicle.plateNumber,
     loaiXe: vehicle.vehicleModel,
     soCho: vehicle.passengerCapacity,
-    seatLayoutId: vehicle.seatLayoutId,
+    hasSeatLayout: vehicle.hasSeatLayout === true,
     trangThai: STATUS_TO_TRANG_THAI[vehicle.status],
   };
 }

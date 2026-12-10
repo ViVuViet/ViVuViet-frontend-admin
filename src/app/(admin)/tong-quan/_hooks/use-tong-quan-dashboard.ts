@@ -61,24 +61,14 @@ export function useTongQuanDashboard() {
     [incidentsQuery.data]
   );
 
+  /*
+   * Cả 6 khối tổng quan đi qua CÙNG một request /dashboard/overview nên dùng
+   * chung một query key. Invalidate theo tiền tố `["dashboard-overview", companyId]`
+   * để làm mới mọi biến thể `from/to`, đúng vào key thật đang cache.
+   */
   const reload = () => {
     void queryClient.invalidateQueries({
-      queryKey: ["company-summary", companyId],
-    });
-    void queryClient.invalidateQueries({
-      queryKey: ["company-trip-points", companyId],
-    });
-    void queryClient.invalidateQueries({
-      queryKey: ["company-top-drivers", companyId],
-    });
-    void queryClient.invalidateQueries({
-      queryKey: ["company-today-trips", companyId],
-    });
-    void queryClient.invalidateQueries({
-      queryKey: ["company-top-routes", companyId],
-    });
-    void queryClient.invalidateQueries({
-      queryKey: ["company-open-incidents", companyId],
+      queryKey: ["dashboard-overview", companyId],
     });
   };
 

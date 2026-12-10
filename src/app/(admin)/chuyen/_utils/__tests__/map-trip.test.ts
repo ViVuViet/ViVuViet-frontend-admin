@@ -9,6 +9,7 @@ import {
   applyTripAssignment,
   buildDepartureAt,
   buildExpectedArrivalAt,
+  lenhSauPhanCong,
   lenhTuTrangThaiPhanCong,
   mapDetailPassengers,
   mapTrip,
@@ -241,5 +242,22 @@ describe("mapDetailPassengers", () => {
       ]);
       expect(row.daHuy).toBe(true);
     }
+  });
+});
+
+describe("lenhSauPhanCong — trạng thái lệnh sau khi lưu phân công (BUG-ADM-14)", () => {
+  it("đổi tài xế → phân công mới ở 'chưa nhận' dù trạng thái cũ là đã nhận/có mặt", () => {
+    expect(lenhSauPhanCong(true, true, "da-nhan")).toBe("chua-nhan");
+    expect(lenhSauPhanCong(true, true, "co-mat")).toBe("chua-nhan");
+  });
+
+  it("giữ nguyên tài xế → giữ trạng thái hiện có", () => {
+    expect(lenhSauPhanCong(false, true, "da-nhan")).toBe("da-nhan");
+    expect(lenhSauPhanCong(false, true, "co-mat")).toBe("co-mat");
+  });
+
+  it("thiếu xe hoặc tài xế → không có lệnh", () => {
+    expect(lenhSauPhanCong(true, false, "da-nhan")).toBeNull();
+    expect(lenhSauPhanCong(false, false, null)).toBeNull();
   });
 });

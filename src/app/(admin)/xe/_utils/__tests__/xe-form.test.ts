@@ -13,7 +13,7 @@ function vehicle(overrides: Partial<Xe> = {}): Xe {
     bienSo: "29B-12345",
     loaiXe: "Ford Transit",
     soCho: 16,
-    seatLayoutId: null,
+    hasSeatLayout: false,
     trangThai: "Đang hoạt động",
     ...overrides,
   };
@@ -87,7 +87,7 @@ describe("validateXeForm", () => {
     expect(result.values?.loaiXe).toBe("Xe");
   });
 
-  it.fails(
+  it(
     "BUG-ADM-01: sức chứa phải là số nguyên (không nhận 1.5 chỗ)",
     () => {
       const result = validateXeForm(

@@ -6,13 +6,7 @@ import {
   type KhachHangSortKey,
 } from "@/global-states/khach-hang-filters-store";
 import { pageIndexes } from "@/utils/table";
-import {
-  TRANG_THAI_TAI_KHOAN_BADGE,
-  TRANG_THAI_TAI_KHOAN_LABEL,
-  laTaiKhoanBiKhoa,
-  vietTatHoTen,
-  type KhachHang,
-} from "../_data/customers";
+import { vietTatHoTen, type KhachHang } from "../_data/customers";
 import { tachEmail } from "../_utils/tach-email";
 
 const COLUMNS: {
@@ -25,7 +19,6 @@ const COLUMNS: {
   { label: "Email" },
   { label: "Đặt gần nhất", sortKey: "datGanNhat" },
   { label: "Đơn đã đặt", num: true, sortKey: "veDaDat" },
-  { label: "Trạng thái" },
   { label: "Thao tác" },
 ];
 
@@ -72,8 +65,8 @@ export function KhachHangTable({
       >
         <table className="table kh-table">
           <caption className="sr-only">
-            Tài khoản khách hàng — kèm số điện thoại, email, lần đặt gần nhất, số
-            đơn đã đặt và trạng thái tài khoản
+            Tài khoản khách hàng — kèm số điện thoại, email, lần đặt gần nhất và
+            số đơn đã đặt
           </caption>
           <thead>
             <tr>
@@ -131,7 +124,6 @@ export function KhachHangTable({
           </thead>
           <tbody>
             {rows.map((kh) => {
-              const locked = laTaiKhoanBiKhoa(kh.trangThai);
               const email = tachEmail(kh.email);
               return (
                 <tr key={kh.id} onClick={() => onOpenDetail(kh)}>
@@ -163,14 +155,6 @@ export function KhachHangTable({
                   <td data-label="Đặt gần nhất">{kh.datGanNhat}</td>
                   <td data-label="Đơn đã đặt" className={NUM_CELL}>
                     {kh.veDaDat}
-                  </td>
-                  <td data-label="Trạng thái">
-                    <span
-                      className={`badge ${TRANG_THAI_TAI_KHOAN_BADGE[kh.trangThai]}`}
-                    >
-                      {locked && <Icon name="i-lock" />}
-                      {TRANG_THAI_TAI_KHOAN_LABEL[kh.trangThai]}
-                    </span>
                   </td>
                   <td data-label="Thao tác">
                     <button

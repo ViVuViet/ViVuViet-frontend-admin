@@ -32,7 +32,6 @@ export function useKhachHangBoard() {
   const [detailId, setDetailId] = useState<string | null>(null);
 
   const search = useKhachHangFiltersStore((s) => s.search);
-  const trangThai = useKhachHangFiltersStore((s) => s.trangThai);
   const page = useKhachHangFiltersStore((s) => s.page);
   const sortKey = useKhachHangFiltersStore((s) => s.sortKey);
   const sortDir = useKhachHangFiltersStore((s) => s.sortDir);
@@ -45,12 +44,9 @@ export function useKhachHangBoard() {
     return customers.filter((kh) => {
       const haystack =
         `${kh.ten} ${kh.soDienThoai} ${kh.email}`.toLowerCase();
-      return (
-        (!query || haystack.includes(query)) &&
-        (!trangThai || kh.trangThai === trangThai)
-      );
+      return !query || haystack.includes(query);
     });
-  }, [customers, search, trangThai]);
+  }, [customers, search]);
 
   const sorted = useMemo(() => {
     if (!sortKey) return filtered;

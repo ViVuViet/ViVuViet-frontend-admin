@@ -1,115 +1,127 @@
 # Bug report — Vi Vu Việt Admin (nmcnpm-admin)
 
-Chạy `npm run test`: **395/395 case pass** (56 file), trong đó **4 case `it.fails`**
-khoá các bug bên dưới (test viết theo hợp đồng đúng nên đang đỏ; sửa code xong thì
-đổi `it.fails` → `it`).
-
-Quy trình theo `TESTS-AGENTS.MD` §0.2: đọc code → kết luận **code sai** → giữ
-test làm bằng chứng + regression, không sửa code trong task test.
-
----
-
-## BUG-ADM-01 — `validateXeForm` chấp nhận sức chứa không nguyên (1.5 chỗ)
-
-- **Mức**: Trung bình (dữ liệu không hợp lệ gửi lên backend).
-- **Vị trí**: `src/app/(admin)/xe/_utils/xe-form.ts:54,78`
-  (`const soCho = Number(state.soCho); ... if (!soCho || soCho < 1 || soCho > 50)`).
-- **Mô tả**: `Number("1.5") = 1.5` thoả `>= 1 && <= 50` nên được coi hợp lệ và
-  trả `values.soCho = 1.5`; field sức chứa phải là số nguyên chỗ.
-- **Input**: `validateXeForm({ bienSo:"A", loaiXe:"B", soCho:"1.5" }, [])`.
-- **Thực tế**: `values = { ..., soCho: 1.5 }`, `invalid.soCho = false`.
-- **Mong đợi**: `invalid.soCho = true`, `values = null`.
-- **Test**: `src/app/(admin)/xe/_utils/__tests__/xe-form.test.ts` →
-  `it.fails("BUG-ADM-01 ...")`.
-- **Hướng sửa gợi ý**: thêm `!Number.isInteger(soCho)` vào điều kiện.
+> **Cập nhật 2026-12-11 (đợt fix bug):** `npm run test` **99 file / 581 case pass**,
+> `npx tsc --noEmit` sạch, `npm run lint` sạch, **không còn case `it.fails`**.
+> Toàn bộ bug `BUG-ADM-05` → `BUG-ADM-14` đã được **sửa trong code** và có
+> **regression test** đi kèm (chi tiết bên dưới). Quy trình theo `TESTS-AGENTS.MD`
+> §0.2: đọc code → xác định code sai → sửa code + giữ/viết test làm bằng chứng.
 
 ---
 
-## BUG-ADM-02 — `validateTuyenDuongForm` chấp nhận km/thời lượng/giá không phải số
+## 1. Bug đã fix trong đợt 2026-12-11 — `BUG-ADM-05` → `BUG-ADM-14`
 
-- **Mức**: Cao (gửi `NaN` lên backend, hỏng dữ liệu tuyến).
-- **Vị trí**: `src/app/(admin)/tuyen-duong/_utils/tuyen-duong-form.ts:73-75,108,112,116`.
-- **Mô tả**: `Number(state.km)` với `"abc"` → `NaN`. Điều kiện
-  `if (!state.km || km <= 0)` không bắt được vì `state.km` là chuỗi khác rỗng và
-  `NaN <= 0` là `false`. Tương tự `min` và `price` (`NaN < 0` là `false`).
-- **Input**: `validateTuyenDuongForm({ ..., km:"abc" }, [])` (và `min:"abc"`,
-  `price:"abc"`).
-- **Thực tế**: `invalid.km/min/price = false`; `values` chứa `NaN`.
-- **Mong đợi**: từ chối với thông báo tương ứng.
-- **Test**: `src/app/(admin)/tuyen-duong/_utils/__tests__/tuyen-duong-form.test.ts`
-  → `it.fails("BUG-ADM-02 ...")`.
-- **Hướng sửa gợi ý**: kiểm tra `Number.isFinite(km/min/price)` trước khi so sánh
-  (dùng `!Number.isFinite(x) || x <= 0`).
+### BUG-ADM-05 — Nút "Làm mới"/"Thử lại" ở Tổng quan là no-op (invalidate sai key)
+
+- **Vị trí**: `src/app/(admin)/tong-quan/_hooks/use-tong-quan-dashboard.ts`.
+- **Nguyên nhân**: `reload()` invalidate các key bịa (`company-summary`, `company-trip-points`, …) trong khi 6 khối dùng chung key thật `["dashboard-overview", companyId, from, to]`.
+- **Fix**: invalidate theo tiền tố `["dashboard-overview", companyId]` (khớp mọi biến thể `from/to`).
+- **Regression**: `src/app/(admin)/tong-quan/_hooks/__tests__/use-tong-quan-dashboard.test.tsx`.
+
+### BUG-ADM-06 — "Ngày tạo tài khoản" bị thay bằng ngày đặt vé gần nhất
+
+- **Vị trí**: `src/api/khach-hang/api/get-customer.ts`.
+- **Nguyên nhân**: backend chi tiết không trả ngày tạo tài khoản; code gán `createdAt: c.lastBookingAt` rồi UI ghi nhãn "Ngày tạo tài khoản".
+- **Fix**: bỏ gán sai, để `createdAt/updatedAt = ""` → UI hiển thị "—" (`khach-hang-detail-modal.tsx`); bỏ tiền tố "Tham gia" khi không có ngày.
+- **Regression**: `src/api/khach-hang/api/__tests__/customers.test.ts`.
+
+### BUG-ADM-07 — `accountStatus` hardcode "ACTIVE" (bộ lọc chết + badge sai)
+
+- **Vị trí**: `src/api/khach-hang/**`, `src/app/(admin)/khach-hang/**`, `src/global-states/khach-hang-filters-store.ts`.
+- **Nguyên nhân**: backend `CompanyCustomerResponse` **không có** trường trạng thái tài khoản, nhưng FE gán cứng "ACTIVE" ⇒ lọc trạng thái khác luôn 0 kết quả, badge luôn "Đang hoạt động".
+- **Fix**: theo đúng gợi ý "ẩn bộ lọc/badge nếu backend không cung cấp" — gỡ `accountStatus`/`UserAccountStatus`/`TrangThaiTaiKhoan` khỏi toàn bộ domain khách hàng; bỏ Select lọc trạng thái, cột "Trạng thái", badge + khối cảnh báo khoá ở chi tiết, CSS `.kh-warn` chết.
+- **Regression**: `customers.test.ts` + `khach-hang/_utils/__tests__/map-customer.test.ts` + `khach-hang/_components/__tests__/{khach-hang-table,khach-hang-filters}.test.tsx`.
+
+### BUG-ADM-08 — Form thêm/sửa Xe không chặn double-submit
+
+- **Vị trí**: `use-xe-board.ts`, `use-xe-form.ts`, `xe-form-body.tsx`, `xe-form-modal.tsx`.
+- **Fix**: thêm `saving` (guard trong `handleSave` + `handleSubmit`, disable nút "Huỷ"/"Lưu" + `is-loading`), mirror pattern `tai-xe`.
+- **Regression**: `src/app/(admin)/xe/_components/__tests__/xe-form-body.test.tsx`.
+
+### BUG-ADM-09 — Modal xoá Xe không chặn double-click
+
+- **Vị trí**: `use-xe-board.ts`, `xe-delete-modal.tsx`.
+- **Fix**: `deleting = deleteVehicle.isPending`, guard `handleDelete`, disable nút + đổi nhãn "Đang xóa...".
+- **Regression**: `src/app/(admin)/xe/_components/__tests__/xe-delete-modal.test.tsx`.
+
+### BUG-ADM-10 — Modal xử lý sự cố chuyến không chặn double-submit
+
+- **Vị trí**: `use-chuyen-board.ts`, `chuyen-suco-xu-ly-modal.tsx`, `chuyen-suco-ket-qua-modal.tsx`, `chuyen-board.tsx`.
+- **Fix**: thêm `sucoSaving` (OR `startIncidentMutation`/`resolveIncidentMutation` pending), guard 2 handler, truyền `submitting` xuống modal để disable nút + đổi nhãn.
+- **Regression**: `src/app/(admin)/chuyen/_components/__tests__/chuyen-suco-{xu-ly,ket-qua}-modal.test.tsx`.
+
+### BUG-ADM-11 — Nhãn ngày thống kê đơn đặt lệch 1 ngày vào sáng sớm (UTC)
+
+- **Vị trí**: `src/api/don-dat/api/list-bookings.ts`.
+- **Fix**: thêm `src/utils/vn-date.ts` (`dateInTimeZone`) và dùng `dateInTimeZone(new Date(), "Asia/Ho_Chi_Minh")` thay `toISOString().slice(0,10)`.
+- **Regression**: `src/utils/__tests__/vn-date.test.ts` + `src/api/don-dat/api/__tests__/list-bookings.test.ts` (case 00:30 giờ VN ≠ ngày UTC).
+
+### BUG-ADM-12 — Tỉ lệ lấp ghế "Top tuyến" bị phóng đại 100×
+
+> Phát hiện trong đợt audit thứ hai (subagent rà soát `src/`).
+
+- **Vị trí**: `src/app/(admin)/tong-quan/_utils/map-dashboard.ts` (`mapTopRoutes`).
+- **Nguyên nhân**: backend đã trả `occupancyRate` **là phần trăm** (`Math.round(tickets*100/seats)`, `DashboardServiceImpl`), FE nhân thêm 100 ⇒ `75` → "7500%".
+- **Fix**: `Math.round(route.occupancyRate)` (không nhân 100).
+- **Regression**: `src/app/(admin)/tong-quan/_utils/__tests__/map-dashboard.test.ts` (75 → 75; 42.4 → 42).
+
+### BUG-ADM-13 — Khoá "Sức chứa" theo sơ đồ ghế không bao giờ bật
+
+> Phát hiện trong đợt audit thứ hai.
+
+- **Vị trí**: `src/api/xe/api/types.ts`, `src/app/(admin)/xe/_utils/map-vehicle.ts`, `src/app/(admin)/xe/_data/vehicles.ts`, `xe-form-modal.tsx`.
+- **Nguyên nhân**: FE đọc `vehicle.seatLayoutId`, nhưng backend `VehicleResponse` chỉ trả `hasSeatLayout`/`configuredSeatCount` ⇒ `capacityLocked` luôn `false`.
+- **Fix**: dùng cờ `hasSeatLayout` (map sang `Xe.hasSeatLayout`) để khoá sức chứa khi xe đã cấu hình ghế.
+- **Regression**: `src/app/(admin)/xe/_utils/__tests__/map-vehicle.test.ts`.
+
+### BUG-ADM-14 — Badge "Lệnh phân công" giữ trạng thái cũ sau khi đổi tài xế
+
+> Phát hiện trong đợt audit thứ hai.
+
+- **Vị trí**: `src/app/(admin)/chuyen/_hooks/use-chuyen-board.ts` (`applyLocalOverride`), `src/app/(admin)/chuyen/_utils/map-trip.ts`.
+- **Nguyên nhân**: khi lưu phân công, override giữ `trip.lenh` cũ; đổi tài xế nhưng badge vẫn "Đã nhận lệnh"/"Đã có mặt" (backend tạo phân công mới ở `ASSIGNED`).
+- **Fix**: thêm `lenhSauPhanCong(driverChanged, coXeVaTaiXe, lenhHienTai)` mô phỏng đúng backend — đổi tài xế → "chưa nhận"; giữ nguyên tài xế → giữ trạng thái.
+- **Regression**: `src/app/(admin)/chuyen/_utils/__tests__/map-trip.test.ts`.
 
 ---
 
-## Ghi nhận thêm (rủi ro thấp, chưa coi là bug)
+## 2. Nghi vấn đợt rà soát — đã xác minh
 
-- `seatLayoutFromResponse` clamp `rows/cols` nhưng vẫn giữ `cells` ngoài giới hạn
-  khi API trả toạ độ vượt `SEAT_LIMITS` ⇒ `countSeats()` (đếm theo cells) có thể
-  lệch `toSeatPayload()` (duyệt theo rows×cols). Backend được kỳ vọng đã giới hạn.
+- **Bộ lọc "Khởi hành từ" cho phép `from > to`** → **đã sửa**: `don-dat-filters-store.ts` `setDepartureRange` tự đảo khi `from > to`; `don-dat-toolbar.tsx` thêm `max={departureTo}` cho `ddTu`. Regression: `src/global-states/__tests__/filters-stores.test.ts`.
+- **Toggle kích hoạt tuyến không chặn double-click** → **đã sửa**: `use-tuyen-duong-board.ts` guard `updateRoute.isPending`; `tuyen-duong-table.tsx` disable công tắc qua `toggling`. Regression: `src/app/(admin)/tuyen-duong/_components/__tests__/tuyen-duong-table.test.tsx`.
+- **Tab "Đã hủy" đếm cả `TERMINATED` nhưng bảng chỉ tải `CANCELLED`** → **không phải bug thật**: backend `Enums.TripStatus` chỉ có `DRAFT, SCHEDULED, IN_PROGRESS, COMPLETED, CANCELLED` (không có `TERMINATED`), nên `/trips` và endpoint `status=CANCELLED` luôn khớp. FE giữ `TERMINATED` như nhánh dự phòng vô hại; đã sửa comment sai ở `use-cancelled-trips.ts`.
+
+---
+
+## 3. Bug BUG-ADM-01 → BUG-ADM-04 (đợt trước)
+
+Đã fix, bằng chứng ở commit `fix: sửa các bug BUG-ADM-01..04 trong BUGS.md` + regression test:
+
+- `BUG-ADM-01` — `xe/_utils/xe-form.ts`: thêm `!Number.isInteger(soCho)`. Test: `xe/_utils/__tests__/xe-form.test.ts`.
+- `BUG-ADM-02` — `tuyen-duong/_utils/tuyen-duong-form.ts`: thêm `!Number.isFinite(km/min/price)`. Test: `tuyen-duong/_utils/__tests__/tuyen-duong-form.test.ts`.
+- `BUG-ADM-03` — `tai-xe/_utils/tai-xe-list.ts`: `computePageCount` chặn `size <= 0`. Test: `tai-xe/_utils/__tests__/tai-xe-list.test.ts`.
+- `BUG-ADM-04` — `hooks/use-session-refresh.ts`: giãn cách tối thiểu `MIN_REFRESH_INTERVAL_MS` (30s). Test: `hooks/__tests__/use-session-refresh-loop.test.tsx`.
+
+---
+
+## 4. Ghi nhận thêm (rủi ro thấp, chưa coi là bug)
+
+- `xe/_utils/xe-form.ts` — `normalizePlate` chỉ `toLowerCase()` + bỏ khoảng trắng, không bỏ `-`/`.`; biển số khác dấu phân cách có thể lọt kiểm tra trùng. Backend kỳ vọng chuẩn hoá.
+- `utils/table.ts` — `pageIndexes(NaN, page)` trả `[]`; `pageIndexes(Infinity, page)` chèn `Infinity`. Chỉ khi caller truyền `pageCount` không hợp lệ.
+- `utils/route-label.ts` — `.filter(Boolean)` không trim; tên điểm toàn khoảng trắng vẫn được ghép.
+- `chuyen/_data/chuyen.ts` — `gioSangPhut("")/"abc"` → `NaN`; `phutSangGio(NaN)` → `"NaN:NaN"`.
+- `chuyen/_utils/chuyen-form.ts` — `pct(NaN)` trả `NaN`.
+- `xe/_utils/map-vehicle.ts` — `STATUS_TO_TRANG_THAI[vehicle.status]` trả `undefined` nếu backend lọt trạng thái ngoài enum (TS đã chặn).
+- `tuyen-duong/_data/tuyen-duong.ts` — `formatDuration(min)` với `min` âm/lẻ cho chuỗi lạ; form đã ràng buộc `min > 0`.
+- `api/interceptor.ts` — khi phiên chết chỉ xoá store (không tự điều hướng); `SESSION_EXPIRED_MESSAGE` là tiếng Anh giữa UI tiếng Việt.
+- `seatLayoutFromResponse` clamp `rows/cols` nhưng giữ `cells` ngoài giới hạn khi API trả toạ độ vượt `SEAT_LIMITS` ⇒ `countSeats()` có thể lệch `toSeatPayload()`.
 - `changeVsPrevious(Infinity)` → `"+Infinity%"` (chỉ chặn `NaN`).
-- `SESSION_EXPIRED_MESSAGE` trong `src/api/interceptor.ts` là tiếng Anh
-  (`please logout and try again`) giữa UI tiếng Việt — nên thống nhất ngôn ngữ.
-- `EMPTY_CHUYEN_FILTERS` là object dùng chung cho `reset()`; code hiện clone khi
-  `setFilter` nên an toàn, nhưng nếu consumer mutate thẳng `state.filters` sẽ rò rỉ.
+- `EMPTY_CHUYEN_FILTERS` là object dùng chung cho `reset()`; code hiện clone khi `setFilter` nên an toàn.
+- **API doanh thu chết** (audit 2): `api/doanh-thu/api/get-revenue-report.ts`, `get-revenue-by-route.ts`, `get-revenue-reconciliation.ts` trỏ endpoint/param không có ở backend; cả 3 **không được import** (màn dùng `getRevenueOverviewAPI`) → chỉ là code chết dễ vỡ nếu nối lại.
+- **`passengerTripStatus` suy từ `tickets[0]`** (`get-booking.ts`, `list-bookings.ts`): đơn nhiều vé lệch trạng thái có thể gán nhãn phụ sai; backend không trả field booking-level nên là xấp xỉ.
 
 ---
 
-> Cập nhật sau lượt test bổ sung: **56 file / 395 case pass**, gồm **4 case `it.fails`**
-> (BUG-ADM-01 → BUG-ADM-04). Mọi quy trình dưới đây theo `TESTS-AGENTS.MD` §0.2
-> (đọc code → kết luận code sai → giữ test làm bằng chứng, không sửa code trong task test).
+## 5. Lịch sử test
 
-## BUG-ADM-03 — `computePageCount(total, 0)` trả `Infinity` (chia cho 0)
-
-- **Mức**: Thấp (chỉ xảy ra khi caller truyền kích thước trang = 0).
-- **Vị trí**: `src/app/(admin)/tai-xe/_utils/tai-xe-list.ts:5-10`
-  (`return Math.max(1, Math.ceil(totalElements / size));`).
-- **Mô tả**: `size` là tham số có thể truyền (mặc định `TAI_XE_PAGE_SIZE = 8`). Khi `size = 0`,
-  `Math.ceil(totalElements / 0)` = `Infinity` và `Math.max(1, Infinity)` vẫn là `Infinity`.
-  Số trang vô cực sẽ đẩy sang `pageIndexes` gây hỏng thanh phân trang.
-- **Input**: `computePageCount(10, 0)`.
-- **Thực tế**: `Infinity`.
-- **Mong đợi**: `1` (coi `size <= 0` là không hợp lệ, dùng mặc định) hoặc ném lỗi rõ ràng.
-- **Test**: `src/app/(admin)/tai-xe/_utils/__tests__/tai-xe-list.test.ts` →
-  `it.fails("BUG-ADM-03 ...")`.
-- **Hướng sửa gợi ý**: `const safeSize = size > 0 ? size : TAI_XE_PAGE_SIZE;` rồi chia theo
-  `safeSize`.
-
----
-
-## BUG-ADM-04 — `useSessionRefresh` gọi refresh lặp vô hạn khi TTL access token ≤ 60 giây
-
-- **Mức**: Trung bình (spam `/auth/refresh` liên tục, tốn tài nguyên khi token TTL ngắn).
-- **Vị trí**: `src/hooks/use-session-refresh.ts:61-82`
-  (`const needsRefresh = expiresAt === null || expiresAt - Date.now() <= REFRESH_LEAD_MS;`
-  → `setTimeout(..., needsRefresh ? 0 : ...)`).
-- **Mô tả**: Khi token còn hạn nhưng ≤ `REFRESH_LEAD_MS` (60s), `needsRefresh = true` nên hook
-  hẹn `setTimeout(..., 0)` refresh NGAY. Refresh xong, `applyTokens` cập nhật `expiresAt`
-  → effect (phụ thuộc `expiresAt`) chạy lại → lại thấy `needsRefresh = true` → lại refresh ngay.
-  Backend trả TTL ≤ 60s (vd. 10s) khiến hook refresh không ngừng.
-- **Input**: `expiresAt = Date.now() + 10_000`; server trả `expiresIn: 10` mỗi lần.
-- **Thực tế**: ~45 lần gọi `/auth/refresh` chỉ trong 150ms (đo bằng test).
-- **Mong đợi**: refresh đúng 1 lần rồi chờ tới hạn mới refresh (không spin vô hạn).
-- **Test**: `src/hooks/__tests__/use-session-refresh-loop.test.tsx` →
-  `it.fails("BUG-ADM-04 ...")` (kèm 1 case `it` chứng minh khi server trả TTL dài thì chỉ
-  refresh 1 lần).
-- **Hướng sửa gợi ý**: khi refresh do `needsRefresh`, đặt `delay = Math.max(sàn, expiresAt -
-  Date.now() - REFRESH_LEAD_MS)` thay vì `0`, hoặc dùng cờ "đã refresh cho mốc `expiresAt` này".
-
----
-
-## Ghi nhận thêm (bổ sung — rủi ro thấp, chưa coi là bug)
-
-- `src/utils/table.ts` — `pageIndexes(NaN, page)` trả `[]`; `pageIndexes(Infinity, page)` chèn
-  `Infinity` vào dãy. Chỉ xảy ra khi caller truyền `pageCount` không hợp lệ.
-- `src/utils/route-label.ts` — `.filter(Boolean)` chỉ loại chuỗi RỖNG, KHÔNG trim; tên điểm đi
-  toàn khoảng trắng vẫn được ghép vào nhãn.
-- `src/app/(admin)/chuyen/_data/chuyen.ts` — `gioSangPhut("")`/`gioSangPhut("abc")` trả `NaN`;
-  `phutSangGio(NaN)` trả `"NaN:NaN"`, nên `busyLabel` với giờ hỏng cho ra `"Bận NaN:NaN–NaN:NaN"`.
-- `src/app/(admin)/chuyen/_utils/chuyen-form.ts` — `pct(NaN)` trả `NaN` (không kẹp về 0).
-- `src/app/(admin)/xe/_utils/map-vehicle.ts` — `STATUS_TO_TRANG_THAI[vehicle.status]` trả
-  `undefined` nếu backend lọt trạng thái ngoài `ACTIVE|MAINTENANCE|RETIRED`
-  (kiểu TS đã chặn, nhưng dữ liệu runtime có thể lệch).
-- `src/api/interceptor.ts` — khi phiên chết, interceptor chỉ xoá store (không tự điều hướng);
-  việc chuyển về trang đăng nhập do `SessionGate`/`useSessionRefresh` đảm nhiệm.
+- Đợt bổ sung test component UI/hành vi: **93 file / 563 case pass**, không còn `it.fails` (gồm test cho `src/app/(admin)/{don-dat,khach-hang,tai-xe,tuyen-duong,xe,tong-quan}/_components/` và `src/app/(auth)/_components/`).
+- Đợt fix bug 2026-12-11: thêm regression cho `BUG-ADM-05..14` + các nghi vấn ⇒ **99 file / 581 case pass**, `tsc` + `lint` sạch.

@@ -39,7 +39,6 @@ export function mapCustomer(customer: CompanyCustomerResponse): KhachHang {
     /* bookingCount là số đơn đã đặt — cùng nghĩa với chi tiết. */
     veDaDat: customer.bookingCount,
     tongChiTieu: 0,
-    trangThai: customer.accountStatus,
     lichSuVe: [],
   };
 }
@@ -108,7 +107,6 @@ export function mapCustomerDetail(
     /* Số đơn đã đặt — nhất quán với bookingCount ở danh sách. */
     veDaDat: detail.bookings.length,
     tongChiTieu,
-    trangThai: detail.accountStatus,
     lichSuVe,
   };
 }

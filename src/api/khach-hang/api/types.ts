@@ -6,16 +6,12 @@ import type { TripStatus } from "@/api/chuyen/api/types";
 
 /* Kiểu dữ liệu khách hàng dùng chung cho các endpoint /bus-companies/{id}/customers. */
 
-/* Trạng thái tài khoản khách hàng. */
-export type UserAccountStatus = "ACTIVE" | "PENDING" | "SUSPENDED" | "CLOSED";
-
 /* Thông tin khách hàng rút gọn trong danh sách. */
 export type CompanyCustomerResponse = {
   id: string;
   fullName: string;
   email: string;
   phone: string;
-  accountStatus: UserAccountStatus;
   bookingCount: number;
   lastBookingAt: string | null;
 };
@@ -23,7 +19,6 @@ export type CompanyCustomerResponse = {
 /* Tham số lọc danh sách khách hàng; tất cả đều tùy chọn. */
 export type ListCustomersQuery = {
   q?: string;
-  accountStatus?: UserAccountStatus;
   bookingStatus?: BookingStatus;
 };
 
@@ -71,7 +66,6 @@ export type CompanyCustomerDetailResponse = {
   fullName: string;
   email: string;
   phone: string;
-  accountStatus: UserAccountStatus;
   phoneVerifiedAt: string | null;
   createdAt: string;
   updatedAt: string;

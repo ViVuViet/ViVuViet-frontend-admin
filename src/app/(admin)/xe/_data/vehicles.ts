@@ -5,7 +5,8 @@ export type Xe = {
   bienSo: string;
   loaiXe: string;
   soCho: number;
-  seatLayoutId: string | null;
+  /* Xe đã cấu hình sơ đồ ghế hay chưa (backend trả cờ hasSeatLayout). */
+  hasSeatLayout: boolean;
   trangThai: XeTrangThai;
 };
 

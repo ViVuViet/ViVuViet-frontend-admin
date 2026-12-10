@@ -1,15 +1,11 @@
 "use client";
 
 import { Icon } from "@/components/icons/icon";
-import { FormField, Select, TextInput } from "@/components/ui/form";
+import { FormField, TextInput } from "@/components/ui/form";
 import { useKhachHangFiltersStore } from "@/global-states/khach-hang-filters-store";
-import {
-  TRANG_THAI_TAI_KHOAN_OPTIONS,
-  type TrangThaiTaiKhoan,
-} from "../_data/customers";
 
 const GRID_CLASS =
-  "grid items-end gap-3.5 [grid-template-columns:minmax(240px,1fr)_minmax(190px,240px)_auto] max-[900px]:[grid-template-columns:1fr_1fr] max-[640px]:[grid-template-columns:1fr]";
+  "grid items-end gap-3.5 [grid-template-columns:minmax(240px,1fr)_auto] max-[640px]:[grid-template-columns:1fr]";
 
 type KhachHangFiltersProps = {
   filteredCount: number;
@@ -23,9 +19,7 @@ export function KhachHangFilters({
   pageCount,
 }: KhachHangFiltersProps) {
   const search = useKhachHangFiltersStore((s) => s.search);
-  const trangThai = useKhachHangFiltersStore((s) => s.trangThai);
   const setSearch = useKhachHangFiltersStore((s) => s.setSearch);
-  const setTrangThai = useKhachHangFiltersStore((s) => s.setTrangThai);
   const reset = useKhachHangFiltersStore((s) => s.reset);
 
   return (
@@ -46,21 +40,7 @@ export function KhachHangFilters({
           />
         </FormField>
 
-        <FormField id="kh-trang-thai" label="Trạng thái tài khoản">
-          <Select
-            id="kh-trang-thai"
-            value={trangThai}
-            onChange={(value) =>
-              setTrangThai(value as TrangThaiTaiKhoan | "")
-            }
-            options={[
-              { value: "", label: "Mọi trạng thái" },
-              ...TRANG_THAI_TAI_KHOAN_OPTIONS,
-            ]}
-          />
-        </FormField>
-
-        <div className="toolbar-actions max-[900px]:col-span-full">
+        <div className="toolbar-actions">
           <button type="button" className="btn btn-ghost btn-sm" onClick={reset}>
             <Icon name="i-refresh" />
             Đặt lại bộ lọc

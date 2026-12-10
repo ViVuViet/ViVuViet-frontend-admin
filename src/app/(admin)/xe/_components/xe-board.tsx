@@ -46,6 +46,8 @@ export function XeBoard() {
     setSeatTarget,
     docTarget,
     setDocTarget,
+    saving,
+    deleting,
     toast,
     setToast,
     handleSave,
@@ -156,11 +158,13 @@ export function XeBoard() {
       <XeFormModal
         target={formTarget}
         vehicles={fleet}
+        saving={saving}
         onClose={() => setFormTarget(null)}
         onSave={handleSave}
       />
       <XeDeleteModal
         target={deleteTarget}
+        deleting={deleting}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
       />

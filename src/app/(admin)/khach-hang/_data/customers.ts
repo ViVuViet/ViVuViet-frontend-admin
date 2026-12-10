@@ -1,8 +1,3 @@
-import type { UserAccountStatus } from "@/api/khach-hang/api/types";
-
-/* Trạng thái tài khoản dùng đúng enum của backend. */
-export type TrangThaiTaiKhoan = UserAccountStatus;
-
 export type TrangThaiVe =
   | "Hoàn thành"
   | "Đã hủy"
@@ -26,44 +21,13 @@ export type KhachHang = {
   email: string;
   /* Mốc đặt vé gần nhất (lastBookingAt của danh sách). */
   datGanNhat: string;
-  /* Ngày tạo tài khoản (createdAt của chi tiết); null khi chi tiết chưa tải. */
+  /* Ngày tạo tài khoản; null khi không có (backend không trả ngày tạo). */
   ngayTaoTaiKhoan: string | null;
   /* Số đơn đã đặt (bookingCount) — nhất quán giữa danh sách và chi tiết. */
   veDaDat: number;
   tongChiTieu: number;
-  trangThai: TrangThaiTaiKhoan;
   lichSuVe: VeDaDat[];
 };
-
-export const TRANG_THAI_TAI_KHOAN_LABEL: Record<TrangThaiTaiKhoan, string> = {
-  ACTIVE: "Đang hoạt động",
-  PENDING: "Chờ kích hoạt",
-  SUSPENDED: "Tạm khóa",
-  CLOSED: "Đã đóng",
-};
-
-export const TRANG_THAI_TAI_KHOAN_BADGE: Record<TrangThaiTaiKhoan, string> = {
-  ACTIVE: "badge--green",
-  PENDING: "badge--sky",
-  SUSPENDED: "badge--orange",
-  CLOSED: "badge--slate",
-};
-
-/* Tùy chọn lọc theo accountStatus của backend. */
-export const TRANG_THAI_TAI_KHOAN_OPTIONS: {
-  value: TrangThaiTaiKhoan;
-  label: string;
-}[] = [
-  { value: "ACTIVE", label: TRANG_THAI_TAI_KHOAN_LABEL.ACTIVE },
-  { value: "PENDING", label: TRANG_THAI_TAI_KHOAN_LABEL.PENDING },
-  { value: "SUSPENDED", label: TRANG_THAI_TAI_KHOAN_LABEL.SUSPENDED },
-  { value: "CLOSED", label: TRANG_THAI_TAI_KHOAN_LABEL.CLOSED },
-];
-
-/* Tài khoản không còn đăng nhập/đặt vé được (mọi trạng thái khác ACTIVE). */
-export function laTaiKhoanBiKhoa(trangThai: TrangThaiTaiKhoan): boolean {
-  return trangThai !== "ACTIVE";
-}
 
 export const VE_TRANG_THAI_BADGE: Record<TrangThaiVe, string> = {
   "Hoàn thành": "badge--green",

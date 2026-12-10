@@ -75,7 +75,12 @@ export function validateXeForm(
     errors.push("Nhập loại xe.");
   }
 
-  if (!soCho || soCho < SO_CHO_MIN || soCho > SO_CHO_MAX) {
+  if (
+    !soCho ||
+    !Number.isInteger(soCho) ||
+    soCho < SO_CHO_MIN ||
+    soCho > SO_CHO_MAX
+  ) {
     invalid.soCho = true;
     errors.push("Sức chứa phải từ 1 đến 50 chỗ.");
   }

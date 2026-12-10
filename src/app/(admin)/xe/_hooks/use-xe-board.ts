@@ -83,6 +83,7 @@ export function useXeBoard() {
   const [deleteTarget, setDeleteTarget] = useState<Xe | null>(null);
   const [seatTarget, setSeatTarget] = useState<XeSeatTarget | null>(null);
   const [docTarget, setDocTarget] = useState<XeDocumentTarget | null>(null);
+  const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<ToastData | null>(null);
 
   const vehicles = useMemo(() => mapVehicles(data ?? []), [data]);
@@ -129,8 +130,11 @@ export function useXeBoard() {
 
   const handleSave = async (values: XeFormValues) => {
     if (!companyId) return;
+    /* Chặn double-submit: bấm "Lưu xe"/Enter lần hai khi request còn đang chạy. */
+    if (saving || createVehicle.isPending || updateVehicle.isPending) return;
     const nextStatus = XE_TRANG_THAI_TO_STATUS[values.trangThai];
 
+    setSaving(true);
     try {
       if (formTarget?.mode === "edit") {
         await updateVehicle.mutateAsync({
@@ -168,11 +172,15 @@ export function useXeBoard() {
       setFormTarget(null);
     } catch (err) {
       setToast({ message: apiMessage(err), type: "error" });
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
+    /* Chặn double-click "Xóa xe" khi request xóa còn đang chạy. */
+    if (deleteVehicle.isPending) return;
     const target = deleteTarget;
     try {
       await deleteVehicle.mutateAsync(target.id);
@@ -213,6 +221,8 @@ export function useXeBoard() {
     setSeatTarget,
     docTarget,
     setDocTarget,
+    saving,
+    deleting: deleteVehicle.isPending,
     toast,
     setToast,
     handleSave,
