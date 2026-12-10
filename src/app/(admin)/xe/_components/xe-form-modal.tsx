@@ -12,6 +12,7 @@ import { XeFormBody } from "./xe-form-body";
 type XeFormModalProps = {
   target: XeFormTarget | null;
   vehicles: Xe[];
+  saving: boolean;
   onClose: () => void;
   onSave: (values: XeFormValues) => void;
 };
@@ -24,6 +25,7 @@ const TITLE_HINT_CLASS = [
 export function XeFormModal({
   target,
   vehicles,
+  saving,
   onClose,
   onSave,
 }: XeFormModalProps) {
@@ -60,9 +62,10 @@ export function XeFormModal({
         isEdit={Boolean(isEdit)}
         excludeId={target && target.mode === "edit" ? target.xe.id : undefined}
         capacityLocked={Boolean(
-          target && target.mode === "edit" && target.xe.seatLayoutId
+          target && target.mode === "edit" && target.xe.hasSeatLayout
         )}
         vehicles={vehicles}
+        saving={saving}
         onClose={onClose}
         onSave={onSave}
       />

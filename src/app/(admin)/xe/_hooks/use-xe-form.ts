@@ -13,6 +13,7 @@ type UseXeFormOptions = {
   initial: XeFormState;
   vehicles: Xe[];
   excludeId?: string;
+  saving: boolean;
   onSave: (values: XeFormValues) => void;
 };
 
@@ -24,6 +25,7 @@ export function useXeForm({
   initial,
   vehicles,
   excludeId,
+  saving,
   onSave,
 }: UseXeFormOptions) {
   const [values, setValues] = useState<XeFormState>(initial);
@@ -63,6 +65,8 @@ export function useXeForm({
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    /* Chặn gửi trùng khi form đang lưu (double-submit). */
+    if (saving) return;
     const result = validateXeForm(values, vehicles, excludeId);
     setInvalid(result.invalid);
 

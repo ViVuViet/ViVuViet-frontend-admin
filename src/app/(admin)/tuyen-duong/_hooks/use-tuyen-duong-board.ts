@@ -103,6 +103,8 @@ export function useTuyenDuongBoard() {
     queryClient.invalidateQueries({ queryKey: ["company-routes", companyId] });
 
   const handleSetStatus = async (route: TuyenDuong, status: RouteStatus) => {
+    /* Chặn double-click công tắc: bỏ qua khi mutation đang chạy. */
+    if (updateRoute.isPending) return;
     try {
       await updateRoute.mutateAsync({
         routeId: route.id,

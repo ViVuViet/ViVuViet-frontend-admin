@@ -14,7 +14,7 @@ describe("mapVehicle — VehicleResponse → view-model xe", () => {
       bienSo: "29B-12345",
       loaiXe: "Ford Transit",
       soCho: 16,
-      seatLayoutId: null,
+      hasSeatLayout: false,
       trangThai: "Đang hoạt động",
     });
   });
@@ -28,9 +28,9 @@ describe("mapVehicle — VehicleResponse → view-model xe", () => {
     );
   });
 
-  it("giữ seatLayoutId khi đã cấu hình ghế", () => {
-    expect(mapVehicle(makeVehicle({ seatLayoutId: "layout-9" })).seatLayoutId).toBe(
-      "layout-9",
+  it("giữ cờ hasSeatLayout khi xe đã cấu hình ghế (BUG-ADM-13)", () => {
+    expect(mapVehicle(makeVehicle({ hasSeatLayout: true })).hasSeatLayout).toBe(
+      true,
     );
   });
 

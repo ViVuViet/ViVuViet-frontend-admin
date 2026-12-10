@@ -16,7 +16,7 @@ function xe(overrides: Partial<Xe> = {}): Xe {
     bienSo: "29B-12345",
     loaiXe: "Ford Transit",
     soCho: 16,
-    seatLayoutId: null,
+    hasSeatLayout: false,
     trangThai: "Đang hoạt động",
     ...overrides,
   };

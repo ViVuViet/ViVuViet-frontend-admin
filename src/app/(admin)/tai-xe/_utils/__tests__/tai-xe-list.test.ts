@@ -25,7 +25,7 @@ describe("computePageCount — tổng số trang tài xế", () => {
     expect(computePageCount(-5)).toBe(1);
   });
 
-  it.fails(
+  it(
     "BUG-ADM-03: kích thước trang 0 phải không trả về Infinity",
     () => {
       expect(computePageCount(10, 0)).toBe(1);

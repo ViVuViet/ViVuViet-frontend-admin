@@ -105,6 +105,7 @@ export function TuyenDuongBoard() {
           rows={rows}
           page={safePage}
           pageCount={pageCount}
+          toggling={updatePending}
           onToggle={handleToggle}
           onEdit={(route) => {
             const raw = rawRoutes.find((item) => item.id === route.id);
