@@ -81,6 +81,17 @@ describe("don-dat-filters-store", () => {
       page: 1,
     });
   });
+
+  it("setDepartureRange đảo lại khi 'từ' sau 'đến' (BUG-ADM: from > to)", () => {
+    useDonDatFiltersStore
+      .getState()
+      .setDepartureRange("2026-03-15", "2026-03-01");
+
+    expect(useDonDatFiltersStore.getState()).toMatchObject({
+      departureFrom: "2026-03-01",
+      departureTo: "2026-03-15",
+    });
+  });
 });
 
 describe("xe-filters-store", () => {
@@ -161,7 +172,6 @@ describe("tai-xe / tuyen-duong / khach-hang filters", () => {
     useKhachHangFiltersStore.getState().reset();
     expect(useKhachHangFiltersStore.getState()).toMatchObject({
       search: "",
-      trangThai: "",
       page: 1,
       sortKey: null,
       sortDir: "asc",

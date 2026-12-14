@@ -653,6 +653,16 @@ html::-webkit-scrollbar-corner,
   border-bottom: 0;
 }
 
+.table tfoot td {
+  padding: 12px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  vertical-align: middle;
+}
+
 .table .num {
   text-align: right;
   font-variant-numeric: tabular-nums;

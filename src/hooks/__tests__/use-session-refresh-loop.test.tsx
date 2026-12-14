@@ -71,7 +71,7 @@ describe("useSessionRefresh — không làm mới lặp vô hạn", () => {
     unmount();
   });
 
-  it.fails(
+  it(
     "BUG-ADM-04: TTL ngắn (≤ 60s) không được gọi refresh lặp vô hạn",
     async () => {
       seedSession(Date.now() + 10_000);
