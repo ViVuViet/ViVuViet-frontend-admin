@@ -1,4 +1,4 @@
-# Bug report — Vi Vu Việt Admin (nmcnpm-admin)
+# Bug report — Vi Vu Việt Admin (ViVuViet-frontend-admin)
 
 > **Cập nhật 2026-12-11 (đợt fix bug):** `npm run test` **99 file / 581 case pass**,
 > `npx tsc --noEmit` sạch, `npm run lint` sạch, **không còn case `it.fails`**.
