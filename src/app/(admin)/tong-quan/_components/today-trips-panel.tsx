@@ -21,9 +21,6 @@ const ROUTE_SUB_CLASS = "mt-px block text-[11.5px] text-[var(--slate-400)]";
 const TIME_CLASS =
   "inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--slate-700)] tabular-nums";
 
-const LATE_CLASS =
-  "inline-flex items-center rounded-full bg-[var(--red-50)] px-2 py-[3px] text-[11px] font-bold text-[var(--red-600)]";
-
 const BADGE_CLASS = "badge";
 
 /*
@@ -79,15 +76,17 @@ export function TodayTripsPanel({ rows }: { rows: TodayTripRow[] }) {
                     <span className={ROUTE_SUB_CLASS}>{trip.routeSub}</span>
                   </td>
                   <td>
-                    <span className={TIME_CLASS}>
-                      <Icon name="i-clock" className="h-[13px] w-[13px] flex-none" />
-                      {trip.time}
-                    </span>
-                    {trip.lateMinutes > 0 ? (
-                      <span className={`${LATE_CLASS} mt-1`}>
-                        Trễ {trip.lateMinutes} phút
+                    <div className="flex flex-col items-start gap-1">
+                      <span className={TIME_CLASS}>
+                        <Icon name="i-clock" className="h-[13px] w-[13px] flex-none" />
+                        {trip.time}
                       </span>
-                    ) : null}
+                      {trip.lateMinutes > 0 ? (
+                        <span className="badge badge--red">
+                          Trễ {trip.lateMinutes} phút
+                        </span>
+                      ) : null}
+                    </div>
                   </td>
                   <td>{trip.driver}</td>
                   <td>{trip.vehicle}</td>

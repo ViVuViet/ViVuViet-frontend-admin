@@ -1,5 +1,6 @@
 import type { BookingStatus, TicketResponse } from "@/api/booking/types";
 import type { TripResponse } from "@/api/chuyen/api/types";
+import { dateInTimeZone } from "@/utils/vn-date";
 
 import { authApi } from "../../method";
 import type { PageResponse } from "../../types";
@@ -136,7 +137,8 @@ export function mapStatistics(
   stats: BackendCompanyBookingListResponse["statistics"]
 ): CompanyBookingStatisticsResponse {
   return {
-    date: new Date().toISOString().slice(0, 10),
+    /* Nhãn "hôm nay" theo giờ VN, khớp `timezone` bên dưới (không dùng UTC). */
+    date: dateInTimeZone(new Date(), "Asia/Ho_Chi_Minh"),
     timezone: "Asia/Ho_Chi_Minh",
     todayBookings: stats?.totalBookingsToday ?? 0,
     bookedTickets: stats?.totalTicketsToday ?? 0,

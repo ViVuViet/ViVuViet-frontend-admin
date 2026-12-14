@@ -114,6 +114,7 @@ export function DonDatToolbar({
           <DatePicker
             id="ddTu"
             value={departureFrom}
+            max={departureTo || undefined}
             onChange={(value) => setDepartureRange(value, departureTo)}
           />
         </FormField>

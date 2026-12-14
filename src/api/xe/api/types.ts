@@ -15,7 +15,9 @@ export type VehicleResponse = {
   manufacturingYear: number | null;
   fuelType: string | null;
   color: string | null;
-  seatLayoutId: string | null;
+  /* Backend chỉ trả cờ + số ghế đã cấu hình, KHÔNG trả id sơ đồ ghế trong list. */
+  hasSeatLayout: boolean;
+  configuredSeatCount: number;
   status: VehicleStatus;
   createdAt: string;
   updatedAt: string;

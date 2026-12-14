@@ -11,7 +11,7 @@ type UseCancelledTripsOptions = Omit<
   "queryKey" | "queryFn"
 >;
 
-/* Query danh sách chuyến CANCELLED/TERMINATED của hãng; chỉ gọi khi có companyId. */
+/* Query danh sách chuyến đã hủy (CANCELLED) của hãng; chỉ gọi khi có companyId. */
 export function useCancelledTrips(
   companyId: string,
   options?: UseCancelledTripsOptions

@@ -35,8 +35,18 @@ export const useDonDatFiltersStore = create<DonDatFiltersState>((set) => ({
 
   setTab: (tab) => set({ tab, page: FIRST_PAGE }),
   setSearch: (search) => set({ search, page: FIRST_PAGE }),
-  setDepartureRange: (departureFrom, departureTo) =>
-    set({ departureFrom, departureTo, page: FIRST_PAGE }),
+  setDepartureRange: (departureFrom, departureTo) => {
+    /*
+     * Chuẩn hoá khoảng ngày khởi hành: nếu "từ" lại sau "đến" (yyyy-MM-dd so
+     * sánh chuỗi = thứ tự thời gian) thì đảo lại để khoảng lọc luôn hợp lệ.
+     */
+    let from = departureFrom;
+    let to = departureTo;
+    if (from && to && from > to) {
+      [from, to] = [to, from];
+    }
+    set({ departureFrom: from, departureTo: to, page: FIRST_PAGE });
+  },
   setCustomerId: (customerId) => set({ customerId, page: FIRST_PAGE }),
   setPage: (page) => set({ page }),
 

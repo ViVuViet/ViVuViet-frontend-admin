@@ -3,10 +3,17 @@
 import { Icon } from "@/components/icons/icon";
 import { formatVND } from "../_data/doanh-thu";
 import { useDoanhThuReconciliation } from "../_hooks/use-doanh-thu-reconciliation";
+import { useReconDetail } from "../_hooks/use-recon-detail";
+import { ReconDetailModal } from "./recon-detail-modal";
 
 const NUM = "num";
 const DIFF_OK = "font-semibold text-[var(--green-700)]";
 const DIFF_BAD = "font-semibold text-[var(--red-600)]";
+const CELL_ACTION_CLASS =
+  "inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-sm)] px-2 text-[13px] font-bold text-[var(--sky-700)] transition-colors hover:bg-[var(--sky-100)] hover:text-[var(--sky-800)]";
+/* Bảng vẫn tràn ngang để cuộn; chỉ đẩy nội dung cột đầu/cuối vào trong. */
+const TABLE_CLASS =
+  "table min-w-[900px]! [&_th:first-child]:pl-5 [&_td:first-child]:pl-5 [&_th:last-child]:pr-5 [&_td:last-child]:pr-5";
 
 /* Chênh lệch = 0 là khớp; khác 0 cần rà soát. */
 function DiffCell({ value }: { value: number }) {
@@ -33,6 +40,7 @@ export function ReconTable() {
     error,
     refetch,
   } = useDoanhThuReconciliation();
+  const reconDetail = useReconDetail(companyId);
 
   const headNote =
     mismatchedTrips > 0
@@ -94,7 +102,7 @@ export function ReconTable() {
         </div>
       ) : (
         <div className="table-scroll">
-          <table className="table">
+          <table className={TABLE_CLASS}>
             <thead>
               <tr>
                 <th>Chuyến</th>
@@ -105,6 +113,7 @@ export function ReconTable() {
                 <th className={NUM}>Dự kiến</th>
                 <th className={NUM}>Thực thu</th>
                 <th className={NUM}>Chênh lệch</th>
+                <th>Thao tác</th>
               </tr>
             </thead>
             <tbody>
@@ -121,6 +130,17 @@ export function ReconTable() {
                   <td className={NUM}>{formatVND(row.collectedRevenue)}</td>
                   <td className={NUM}>
                     <DiffCell value={row.difference} />
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      className={CELL_ACTION_CLASS}
+                      aria-label={`Xem tiền từng khách đã đóng của chuyến ${row.tripCode}`}
+                      onClick={() => reconDetail.openDetail(row)}
+                    >
+                      <Icon name="i-eye" className="h-4 w-4" />
+                      Chi tiết
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -152,12 +172,26 @@ export function ReconTable() {
                       }
                     />
                   </td>
+                  <td />
                 </tr>
               </tfoot>
             ) : null}
           </table>
         </div>
       )}
+
+      {reconDetail.target ? (
+        <ReconDetailModal
+          target={reconDetail.target}
+          passengers={reconDetail.passengers}
+          totals={reconDetail.totals}
+          isLoading={reconDetail.isLoading}
+          isError={reconDetail.isError}
+          errorText={reconDetail.errorText}
+          onClose={reconDetail.closeDetail}
+          onRetry={() => void reconDetail.refetch()}
+        />
+      ) : null}
     </article>
   );
 }
