@@ -1,4 +1,4 @@
-# Test plan — Vi Vu Việt Admin (nmcnpm-admin) — Cổng quản trị
+# Test plan — Vi Vu Việt Admin (ViVuViet-frontend-admin) — Cổng quản trị
 
 > Theo `TESTS-AGENTS.MD`. Đã triển khai + chạy **Vitest** (unit + integration +
 > UI component). Kết quả: **24 file / 191 case pass**, trong đó 2 case `it.fails`

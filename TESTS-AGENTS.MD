@@ -1,4 +1,4 @@
-# TESTS-AGENTS.MD — Vi Vu Việt Admin (nmcnpm-admin) — Cổng quản trị
+# TESTS-AGENTS.MD — Vi Vu Việt Admin (ViVuViet-frontend-admin) — Cổng quản trị
 
 > Tài liệu quy tắc **kiểm thử** cho repo này. Đọc kèm `AGENTS.md` (quy tắc code).
 > Mọi quy tắc trong `AGENTS.md` vẫn áp dụng; file này chỉ bổ sung phần test.
