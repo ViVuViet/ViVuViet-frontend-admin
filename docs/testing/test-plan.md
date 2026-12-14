@@ -1,17 +1,27 @@
 # Test plan — Vi Vu Việt Admin (ViVuViet-frontend-admin) — Cổng quản trị
 
-> Theo `TESTS-AGENTS.MD`. Đã triển khai + chạy **Vitest** (unit + integration +
-> UI component). Kết quả: **24 file / 191 case pass**, trong đó 2 case `it.fails`
-> là bug đã xác nhận (`BUGS.md`).
+> Theo `TESTS-AGENTS.MD`. Đã triển khai + chạy **Vitest** (functional + integration +
+> UI component). Kết quả thực thi hiện tại (`npm run test`): **99 file / 581 case pass 100%**
+> (0 fail, đã sửa toàn bộ bug `BUG-ADM-01..14` trong `BUGS.md`).
 
 ## 1. Mục tiêu & phạm vi
 
-- **In-scope**: tiện ích thuần (`utils/table`, `utils/route-label`, `_utils/*`),
-  Zustand store (session/company/filters/doanh-thu), lớp API (envelope + refresh),
-  hook `use-session-refresh`, component UI (`Modal`, `Toast`, form field).
+- **In-scope**: tiện ích thuần (`utils/table`, `utils/route-label`, `_utils/*`, pure hooks),
+  Zustand store (session/company/filters/doanh-thu), lớp API (envelope + refresh + endpoints),
+  hook tích hợp (`use-session-refresh`, `use-admin-access`, `use-company-bootstrap`),
+  component UI (`Modal`, `Toast`, form field, bảng/lọc/drawer).
 - **Out-of-scope**: `design/` (tài liệu tĩnh), E2E Playwright (§12), backend.
 - Đặc thù: màn quản trị theo mô hình `_hooks/` + `_utils/` tách khỏi UI → test
   ưu tiên `_utils/` trước.
+
+### 1.1. Phân loại ca kiểm thử theo 3 tầng (Functional / UI / Integration)
+
+| Tầng kiểm thử | Số file | Số case | Tiêu chí phân loại |
+|---|---:|---:|---|
+| **Functional** | 44 | 339 | Logic thuần: `_utils/*`, `utils/*`, Zustand stores, `api/types`, `api/client/base`, `api/query-client-registry`, `admin-access`, và các hook UI thuần không dùng MSW (`use-date-picker`, `use-select`, `use-time-picker`, `use-modal-behavior`, `use-popover-position`, `use-toast-lifecycle`, `use-reveal`) |
+| **UI** | 43 | 195 | Component React thuần (`render` với RTL, không MSW): `Modal`, `Toast`, `FormField`, `DatePicker`, `Select`, `TimePicker`, `TextArea`, bảng/lọc/modal/drawer của các màn `(admin)/*` & `AuthGate` |
+| **Integration** | 12 | 47 | Kiểm thử tích hợp với MSW/HTTP: `interceptor`, `method`, `list-bookings`, `customers`, `use-session-refresh`, `use-session-refresh-loop`, `use-admin-access`, `use-admin-logout`, `use-company-bootstrap`, `use-tong-quan-dashboard`, `login-form`, `don-dat-cancel-modal` |
+| **Tổng cộng** | **99** | **581** | Pass 100% (Vitest + jsdom + RTL + MSW) |
 
 ## 2. Tham chiếu
 
