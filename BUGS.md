@@ -3,8 +3,8 @@
 > **Cập nhật 2026-12-11 (đợt fix bug):** `npm run test` **99 file / 581 case pass**,
 > `npx tsc --noEmit` sạch, `npm run lint` sạch, **không còn case `it.fails`**.
 > Toàn bộ bug `BUG-ADM-05` → `BUG-ADM-14` đã được **sửa trong code** và có
-> **regression test** đi kèm (chi tiết bên dưới). Quy trình theo `TESTS-AGENTS.MD`
-> §0.2: đọc code → xác định code sai → sửa code + giữ/viết test làm bằng chứng.
+> **regression test** đi kèm (chi tiết bên dưới). Quy trình kiểm thử hồi quy:
+> đọc code → xác định code sai → sửa code + giữ/viết test làm bằng chứng.
 
 ---
 
@@ -57,7 +57,7 @@
 
 ### BUG-ADM-12 — Tỉ lệ lấp ghế "Top tuyến" bị phóng đại 100×
 
-> Phát hiện trong đợt audit thứ hai (subagent rà soát `src/`).
+> Phát hiện trong đợt rà soát mã nguồn lần hai (code audit trên `src/`).
 
 - **Vị trí**: `src/app/(admin)/tong-quan/_utils/map-dashboard.ts` (`mapTopRoutes`).
 - **Nguyên nhân**: backend đã trả `occupancyRate` **là phần trăm** (`Math.round(tickets*100/seats)`, `DashboardServiceImpl`), FE nhân thêm 100 ⇒ `75` → "7500%".

@@ -1,6 +1,6 @@
 # Test plan — Vi Vu Việt Admin (ViVuViet-frontend-admin) — Cổng quản trị
 
-> Theo `TESTS-AGENTS.MD`. Đã triển khai + chạy **Vitest** (functional + integration +
+> Theo quy ước kỹ thuật và kiểm thử của dự án. Đã triển khai + chạy **Vitest** (functional + integration +
 > UI component). Kết quả thực thi hiện tại (`npm run test`): **99 file / 581 case pass 100%**
 > (0 fail, đã sửa toàn bộ bug `BUG-ADM-01..14` trong `BUGS.md`).
 
@@ -25,8 +25,8 @@
 
 ## 2. Tham chiếu
 
-- `AGENTS.md` §5 (store), §6 (API), §7.3 (hook nghiệp vụ).
-- `TESTS-AGENTS.MD` §0, §4, §5, §6 (bản đồ bug).
+- `docs/ARCHITECTURE.md` (kiến trúc phân tầng, Zustand store, lớp API & interceptor, hook nghiệp vụ).
+- Quy ước kỹ thuật và kiểm thử của dự án; theo dõi lỗi tại `BUGS.md`.
 - Kiểu `src/api/**/types.ts`; route `(auth)`, `(admin)/*`.
 
 ## 3. Rủi ro & ưu tiên
@@ -48,7 +48,7 @@
 
 ## 5. Chiến lược
 
-- `utils/*` + `_utils/*`: boundary + error + dữ liệu xấu (ưu tiên ★ của TESTS-AGENTS).
+- `utils/*` + `_utils/*`: boundary + error + dữ liệu xấu (ưu tiên ★ theo quy ước kiểm thử của dự án).
 - Store: SSR-safe, hydrate, persist, reset, không rò rỉ giữa màn.
 - API: envelope, 401 refresh, refresh fail; hook `use-session-refresh` (blocking/ngầm).
 - UI: RTL cho Modal/Toast/FormField (role, keyboard, auto-dismiss).
