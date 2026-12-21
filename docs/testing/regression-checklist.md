@@ -1,6 +1,6 @@
 # Regression Checklist (Chốt trước Release v1.0) — FE Cổng Quản trị (`ViVuViet-frontend-admin`)
 
-- **Ngày kiểm chứng:** 14/12/2026
+- **Ngày kiểm chứng:** 21/12/2026 (v4 R2 — vòng trước 14/12/2026)
 - **Phạm vi:** 9 màn hình (`/`, `/tong-quan`, `/tuyen-duong`, `/xe`, `/tai-xe`, `/chuyen`, `/don-dat`, `/khach-hang`, `/doanh-thu`) & toàn bộ `src/`
 - **Cổng Production (Cloudflare Pages):** https://vivuviet-frontend-admin.pages.dev/
 
@@ -8,9 +8,9 @@
 
 ## 1. Cổng kiểm tra Regression trước Release
 
-- [x] **Vitest Suite:** `TZ=Asia/Ho_Chi_Minh npx vitest run` chạy sạch **99/99 files · 581/581 cases pass (0 fail, 0 `.skip`, 0 `it.fails`)** theo báo cáo [`execution-report.md`](./execution-report.md).
-- [x] **Static Analysis & TypeScript:** `npx next typegen && npx tsc --noEmit` đạt `0` lỗi kiểu tĩnh; `npm run lint` đạt `0` errors, `0` warnings.
-- [x] **Production Static Export Build:** `npx next build --webpack` xuất sạch thư mục tĩnh `out/` (`11/11` routes) phục vụ Cloudflare Pages ([`docs/BUILD.md`](../BUILD.md)).
+- [x] **Vitest Suite:** `TZ=Asia/Ho_Chi_Minh npx vitest run` chạy sạch **101/101 files · 590/590 cases pass (0 fail, 0 `.skip`, 0 `it.fails`)** theo báo cáo [`execution-report.md`](./execution-report.md) — chạy lại 21/12/2026.
+- [x] **Static Analysis & TypeScript:** `npx next typegen && npx tsc --noEmit` đạt `0` lỗi kiểu tĩnh (chạy lại 21/12/2026); `npm run lint` đạt `0` errors, `0` warnings (vòng 14/12/2026).
+- [x] **Production Static Export Build:** `npm run build` exit code `0` (21/12/2026); vòng 14/12/2026 xuất sạch thư mục tĩnh `out/` (`11/11` routes) phục vụ Cloudflare Pages ([`docs/BUILD.md`](../BUILD.md)).
 - [x] **RBAC Admin & Refresh Token Loop Prevention:** Chặn tài khoản không phải `COMPANY_ADMIN` hoặc chưa `ACTIVE`; `useSessionRefresh` tôn trọng `MIN_REFRESH_INTERVAL_MS = 30s` tránh vòng lặp vô hạn.
 - [x] **Mutation Guards & Concurrency UI:** Chặn double-submit ở Form thêm/sửa Xe, Modal xóa Xe, Modal xử lý & kết quả Sự cố, Toggle kích hoạt Tuyến đường.
 - [x] **Contract & Data Mapping Integrity:** Hiển thị đúng `occupancyRate`, `hasSeatLayout`, nhãn ngày thống kê theo múi giờ `Asia/Ho_Chi_Minh`, bỏ trường giả `accountStatus`, đồng bộ badge lệnh phân công khi đổi tài xế.
@@ -37,6 +37,7 @@
 | `BUG-ADM-13` | Khóa "Sức chứa" theo `hasSeatLayout` thực của backend | `src/app/(admin)/xe/_utils/map-vehicle.ts` | `src/app/(admin)/xe/_utils/__tests__/map-vehicle.test.ts` | **FIXED & LOCKED** |
 | `BUG-ADM-14` | Cập nhật `lenhSauPhanCong` về "chưa nhận" khi đổi tài xế trên chuyến | `src/app/(admin)/chuyen/_hooks/use-chuyen-board.ts`, `map-trip.ts` | `src/app/(admin)/chuyen/_utils/__tests__/map-trip.test.ts` | **FIXED & LOCKED** |
 | `Audit-Range` | `don-dat-filters-store` tự đảo biên `from > to` trên bộ lọc khởi hành | `src/global-states/don-dat-filters-store.ts` | `src/global-states/__tests__/filters-stores.test.ts` | **FIXED & LOCKED** |
+| `BUG-04` (v4 R2) | Thẻ "Doanh thu thực thu" dùng `collectedRevenue`/`collectedTickets` thay vì `ticketValue`/`tickets`; phụ đề "… vé đã thu" + dòng "Trong đó vé đã hủy: … chờ hoàn" khi `cancelledCollectedRevenue > 0`; mapper API/view-model map `cancelledCollected*` (thiếu → 0) | `src/app/(admin)/doanh-thu/_components/summary-cards.tsx`, `_utils/map-report.ts`, `src/api/doanh-thu/api/{get-revenue-overview,types}.ts` | `summary-cards.collected.test.tsx` (5 case), `map-report.test.ts` (8 case), `get-revenue-overview.test.ts` (2 case) | **FIXED & LOCKED** |
 | `Audit-Toggle` | Công tắc bật/tạm dừng Tuyến khóa double-click qua `updateRoute.isPending` | `use-tuyen-duong-board.ts`, `tuyen-duong-table.tsx` | `src/app/(admin)/tuyen-duong/_components/__tests__/tuyen-duong-table.test.tsx` | **FIXED & LOCKED** |
 
 ---
@@ -46,7 +47,7 @@
 - [x] **Đăng nhập Quản trị & Context Hãng:** Đăng nhập `COMPANY_ADMIN` -> nạp `/me` + context hãng -> vào `/tong-quan` hiển thị KPI, Top tuyến, Chuyến hôm nay & Sự cố đang mở.
 - [x] **Quản lý Tuyến, Xe & Sơ đồ ghế:** Tạo/sửa tuyến đường, bật/tạm dừng tuyến; thêm/sửa/xóa xe, cấu hình ma trận ghế đúng giới hạn backend và khóa sức chứa khi đã có sơ đồ ghế.
 - [x] **Quản lý Tài xế, Chuyến & Sự cố:** Tạo tài xế mới (hiển thị modal thông tin đăng nhập một lần), khóa/mở khóa/reset mật khẩu; tạo chuyến, phân xe + tài xế, mở bán và xử lý sự cố `OPEN -> IN_PROGRESS -> RESOLVED`.
-- [x] **Đơn đặt, Khách hàng & Doanh thu:** Xem danh sách/chi tiết đơn đặt, hủy đơn có lý do; tra cứu lịch sử khách hàng; xem báo cáo doanh thu thực thu và đối soát theo chuyến.
+- [x] **Đơn đặt, Khách hàng & Doanh thu:** Xem danh sách/chi tiết đơn đặt, hủy đơn có lý do; tra cứu lịch sử khách hàng; xem báo cáo doanh thu với thẻ thực thu = `collectedRevenue`/`collectedTickets` (dòng "chờ hoàn" cho vé hủy đã thu khi có) và đối soát theo chuyến.
 
 ---
 

@@ -67,7 +67,7 @@
 | SC-07 | Quản lý chuyến + phân công + lịch | COMPANY_ADMIN | P0 | Functional |
 | SC-08 | Quản lý đơn đặt (map row/detail) | COMPANY_ADMIN | P1 | Functional |
 | SC-09 | Khách hàng: tổng chi tiêu, lịch sử vé | COMPANY_ADMIN | P1 | Functional |
-| SC-10 | Doanh thu theo kỳ + so sánh kỳ trước | COMPANY_ADMIN | P1 | Functional |
+| SC-10 | Doanh thu theo kỳ + so sánh kỳ trước; thẻ thực thu = `collectedRevenue`/`collectedTickets`, dòng "chờ hoàn" cho vé hủy đã thu | COMPANY_ADMIN | P1 | Functional+UI |
 | SC-11 | Dashboard KPI, top tài xế/tuyến, sự cố | COMPANY_ADMIN | P1 | Functional |
 | SC-12 | Phân trang bảng (gap theory) | — | P1 | Functional |
 
@@ -89,6 +89,8 @@
 | TC-12 | `mapCustomerDetail` sắp xếp vé mới nhất | — | mốc xấu xuống cuối | `khach-hang/_utils/__tests__/map-customer.test.ts` |
 | TC-13 | `changeVsPrevious(-10)` | — | `"-10%"`, `down` | `doanh-thu/_utils/__tests__/map-report.test.ts` |
 | TC-14 | `mapSummaryToKpis` tổng=0 | — | tỉ lệ `"—"` | `tong-quan/_utils/__tests__/map-dashboard.test.ts` |
+| TC-15 | `mapRevenueReport` (overview) analytics có `cancelledCollectedRevenue/Tickets` | 200.000đ / 1 vé | map đúng; thiếu field → 0; KPI dự kiến vẫn `totalRevenue/totalTickets` | `doanh-thu/api/__tests__/get-revenue-overview.test.ts` (v4 R2) |
+| TC-16 | `mapRevenueReport` (view-model) map 4 field thực thu | analytics 7.500.000đ/30 vé | `collected*`, `cancelledCollected*` đúng; thiếu → 0 | `doanh-thu/_utils/__tests__/map-report.test.ts` (v4 R2) |
 
 ## 8. UI test case
 
@@ -99,6 +101,7 @@
 | UI-03 | `FormField`/`TextInput` | default/invalid/hint | gõ, kiểm tra ref/label | label gắn input; `data-invalid` | label/hint |
 | UI-04 | Đăng nhập `(auth)` | default/loading/lỗi | (E2E §12) | — | 320/768/1280 |
 | UI-05 | `xe` modal ghế, `doanh-thu` bảng/biểu đồ | empty/loading/error | (E2E §12) | — | — |
+| UI-06 | `SummaryCards` doanh-thu (BUG-04) | có/không dữ liệu thực thu | thẻ thực thu = `collectedRevenue` ≠ `ticketValue`; phụ đề "{collectedTickets} vé đã thu"; `cancelledCollectedRevenue > 0` → "· Trong đó vé đã hủy: … chờ hoàn"; report null → 0đ; "Giá vé trung bình" vẫn trên `ticketValue/tickets` | `doanh-thu/_components/__tests__/summary-cards.collected.test.tsx` (v4 R2) | — |
 
 ## 9. Integration test case
 
@@ -126,11 +129,12 @@
 ## 11. Entry/exit criteria
 
 - **Entry**: devDeps test đã cài; `npm run lint` + `npx tsc --noEmit` xanh.
-- **Exit**: 191/191 case pass; 2 bug đã ghi `BUGS.md` + `it.fails`; không `.skip`.
+- **Exit** (cập nhật v4 R2 21/12/2026): **590/590 case pass (101 file)**; `npx next typegen && npx tsc --noEmit` sạch, `npm run build` exit 0; `BUG-04` + các bug `BUG-ADM` đã ghi `BUGS.md` kèm regression test; không `.skip`.
 
 ## 12. Lệch đã biết / rủi ro còn lại
 
-- **BUG-ADM-01/02**: xem `BUGS.md` (chưa sửa code).
+- **BUG-ADM-01/02**: đã sửa (xem `BUGS.md`, regression test khóa xanh).
+- **BUG-04** (thẻ thực thu): đã sửa trong v4 R2 21/12/2026 — xem `BUGS.md` mục 1.5, 9 case regression pass.
 - E2E Playwright chưa chạy (thiếu browser/backend+seed) — bổ sung `tests/e2e/*`.
 - Rủi ro thấp khác: `seatLayoutFromResponse` giữ cell ngoài giới hạn khi API trả
   toạ độ vượt `SEAT_LIMITS` (count ghế ≠ payload); `changeVsPrevious(Infinity)`

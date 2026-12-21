@@ -81,6 +81,11 @@ npm run typecheck
 npm run build
 ```
 
+> **Trạng thái kiểm thử (v4 R2, 21/12/2026):** Vitest **101 file / 590 case pass** (0 fail, 0 skip),
+> `npx next typegen && npx tsc --noEmit` sạch, `npm run build` exit 0.
+> Bug review v4 `BUG-04` (thẻ "Doanh thu thực thu" dùng `collectedRevenue`/`collectedTickets`
+> thay vì giá trị vé dự kiến) đã sửa và khóa hồi quy bằng 9 case test — xem [`BUGS.md`](BUGS.md).
+
 ---
 
 ## Tài liệu dự án

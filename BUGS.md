@@ -1,5 +1,10 @@
 # Bug report — Vi Vu Việt Admin (ViVuViet-frontend-admin)
 
+> **Cập nhật 2026-12-21 (v4 R2):** sửa `BUG-04` (review v4) — thẻ "Doanh thu thực thu"
+> dùng `collectedRevenue`/`collectedTickets` thay vì `ticketValue`/`tickets`.
+> `npm run test` **101 file / 590 case pass**, `npx next typegen && npx tsc --noEmit`
+> sạch (exit 0), `npm run build` exit 0. Chi tiết ở mục 1.5.
+
 > **Cập nhật 2026-12-11 (đợt fix bug):** `npm run test` **99 file / 581 case pass**,
 > `npx tsc --noEmit` sạch, `npm run lint` sạch, **không còn case `it.fails`**.
 > Toàn bộ bug `BUG-ADM-05` → `BUG-ADM-14` đã được **sửa trong code** và có
@@ -84,6 +89,16 @@
 
 ---
 
+## 1.5. BUG-04 (review v4, 2026-12-21) — Thẻ "Doanh thu thực thu" dùng giá trị vé dự kiến
+
+- **Vị trí**: `src/app/(admin)/doanh-thu/_components/summary-cards.tsx`, `_utils/map-report.ts`, `src/api/doanh-thu/api/{get-revenue-overview.ts,types.ts}`.
+- **Nguyên nhân**: thẻ "Doanh thu thực thu" lấy `report.ticketValue` (giá trị vé dự kiến) và "Vé đã thu" lấy `report.tickets` (vé dự kiến), trong khi backend đã trả số liệu thực thu thật `analytics.collectedRevenue`/`collectedTickets` ở API `/reports/revenue/overview`; view-model `DoanhThuReport` không mang các field này. Khi có đơn đã thu tiền của vé đã hủy, không hiển thị được phần "chờ hoàn".
+- **Fix**: view-model `DoanhThuReport` thêm `collectedRevenue`, `collectedTickets`, `cancelledCollectedRevenue`, `cancelledCollectedTickets` (map từ `report.analytics`, thiếu → 0); `RevenueAnalyticsResponse` + mapper backend thêm 2 field `cancelledCollectedRevenue`/`cancelledCollectedTickets` (default 0); thẻ "Doanh thu thực thu" = `formatVND(collectedRevenue)` với phụ đề `"{collectedTickets} vé đã thu"`, và khi `cancelledCollectedRevenue > 0` thêm dòng `" · Trong đó vé đã hủy: {số tiền} chờ hoàn"`; thẻ "Vé đã thu" = `collectedTickets`. Thẻ "Giá vé trung bình" giữ nguyên tính trên `ticketValue/tickets` (giá trị vé dự kiến).
+- **Regression**: `src/app/(admin)/doanh-thu/_components/__tests__/summary-cards.collected.test.tsx` (mới, 5 case), `src/app/(admin)/doanh-thu/_utils/__tests__/map-report.test.ts` (thêm 2 case), `src/api/doanh-thu/api/__tests__/get-revenue-overview.test.ts` (mới, 2 case) — **9 case khóa hồi quy BUG-04, pass 21/12/2026**.
+- **Trạng thái**: **FIXED & LOCKED**.
+
+---
+
 ## 2. Nghi vấn đợt rà soát — đã xác minh
 
 - **Bộ lọc "Khởi hành từ" cho phép `from > to`** → **đã sửa**: `don-dat-filters-store.ts` `setDepartureRange` tự đảo khi `from > to`; `don-dat-toolbar.tsx` thêm `max={departureTo}` cho `ddTu`. Regression: `src/global-states/__tests__/filters-stores.test.ts`.
@@ -125,3 +140,4 @@
 
 - Đợt bổ sung test component UI/hành vi: **93 file / 563 case pass**, không còn `it.fails` (gồm test cho `src/app/(admin)/{don-dat,khach-hang,tai-xe,tuyen-duong,xe,tong-quan}/_components/` và `src/app/(auth)/_components/`).
 - Đợt fix bug 2026-12-11: thêm regression cho `BUG-ADM-05..14` + các nghi vấn ⇒ **99 file / 581 case pass**, `tsc` + `lint` sạch.
+- Đợt v4 R2 2026-12-21: sửa `BUG-04` (mục 1.5) — thêm `summary-cards.collected.test.tsx` (5 case) + `get-revenue-overview.test.ts` (2 case), mở rộng `map-report.test.ts` lên 8 case ⇒ **101 file / 590 case pass**, `npx next typegen && npx tsc --noEmit` sạch, `npm run build` exit 0.
