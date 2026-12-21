@@ -27,6 +27,8 @@ export type BackendRevenueOverviewResponse = {
       collectedTickets: number;
       collectionRate: number | null;
       cancelledTickets: number;
+      cancelledCollectedRevenue: number;
+      cancelledCollectedTickets: number;
       daily: {
         date: string;
         expectedRevenue: number;
@@ -154,6 +156,8 @@ export function mapRevenueReport(
       collectedTickets: a?.collectedTickets ?? 0,
       collectionRate: a?.collectionRate ?? null,
       cancelledTickets: a?.cancelledTickets ?? 0,
+      cancelledCollectedRevenue: a?.cancelledCollectedRevenue ?? 0,
+      cancelledCollectedTickets: a?.cancelledCollectedTickets ?? 0,
       noShowTickets: 0,
       completedTrips: reconciliation.trips.length,
       departedTrips: reconciliation.trips.length,

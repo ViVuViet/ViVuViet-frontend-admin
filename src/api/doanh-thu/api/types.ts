@@ -76,6 +76,8 @@ export type RevenueAnalyticsResponse = {
   collectedTickets: number;
   collectionRate: number | null;
   cancelledTickets: number;
+  cancelledCollectedRevenue: number;
+  cancelledCollectedTickets: number;
   noShowTickets: number;
   completedTrips: number;
   departedTrips: number;

@@ -46,6 +46,10 @@ export type DoanhThuReport = {
   actualCollected: boolean;
   tickets: number;
   ticketValue: number;
+  collectedRevenue: number;
+  collectedTickets: number;
+  cancelledCollectedRevenue: number;
+  cancelledCollectedTickets: number;
   revenueChange: DoanhThuChange | null;
   ticketsChange: DoanhThuChange | null;
   days: DoanhThuDay[];
@@ -55,6 +59,7 @@ export type DoanhThuReport = {
 export function mapRevenueReport(report: RevenueReportResponse): DoanhThuReport {
   const from = report.from ?? "";
   const to = report.to ?? "";
+  const analytics = report.analytics;
   return {
     from,
     to,
@@ -67,6 +72,10 @@ export function mapRevenueReport(report: RevenueReportResponse): DoanhThuReport 
     actualCollected: report.actualCollected,
     tickets: report.tickets,
     ticketValue: report.ticketValue,
+    collectedRevenue: analytics.collectedRevenue ?? 0,
+    collectedTickets: analytics.collectedTickets ?? 0,
+    cancelledCollectedRevenue: analytics.cancelledCollectedRevenue ?? 0,
+    cancelledCollectedTickets: analytics.cancelledCollectedTickets ?? 0,
     revenueChange: changeVsPrevious(report.revenueChangePct),
     ticketsChange: changeVsPrevious(report.ticketsChangePct),
     days: report.periods.map((period) => ({
