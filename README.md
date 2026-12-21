@@ -15,7 +15,7 @@
 | **Cổng Tài xế (Driver)** | Cloudflare Pages | https://vivuviet-frontend-driver.pages.dev/ |
 
 > **Lưu ý quan trọng cho giảng viên / người dùng thử nghiệm:**
-> Backend được triển khai trên **Render Free Tier** (server không bật 24/7 và sẽ tự ngủ khi không có request). Vui lòng mở trước trang **Swagger UI** (https://vivuviet-backend-abq6.onrender.com/swagger-ui/index.html) và **đợi server khởi động xong (khoảng 30–60 giây cho đến khi Swagger UI tải hoàn tất)** rồi mới vào 3 cổng Frontend trên Cloudflare Pages (`admin`, `user`, `driver`) để sử dụng ổn định.
+> Backend được triển khai trên **Render Free Tier** (server không bật 24/7 và sẽ tự ngủ khi không có request). Vui lòng mở trước trang **Swagger UI** (https://vivuviet-backend-abq6.onrender.com/swagger-ui/index.html) và **đợi server khởi động xong (khoảng 1–2,5 phút cho đến khi Swagger UI tải hoàn tất)** rồi mới vào 3 cổng Frontend trên Cloudflare Pages (`admin`, `user`, `driver`) để sử dụng ổn định.
 
 ---
 
@@ -81,7 +81,7 @@ npm run typecheck
 npm run build
 ```
 
-> **Trạng thái kiểm thử (v4 R2, 21/12/2026):** Vitest **101 file / 590 case pass** (0 fail, 0 skip),
+> **Trạng thái kiểm thử (V4, 21/12/2026):** Vitest **101 file / 590 case pass** (`0` fail, `0` skip),
 > `npx next typegen && npx tsc --noEmit` sạch, `npm run build` exit 0.
 > Bug review v4 `BUG-04` (thẻ "Doanh thu thực thu" dùng `collectedRevenue`/`collectedTickets`
 > thay vì giá trị vé dự kiến) đã sửa và khóa hồi quy bằng 9 case test — xem [`BUGS.md`](BUGS.md).

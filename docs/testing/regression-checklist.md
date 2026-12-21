@@ -1,6 +1,6 @@
 # Regression Checklist (Chốt trước Release v1.0) — FE Cổng Quản trị (`ViVuViet-frontend-admin`)
 
-- **Ngày kiểm chứng:** 21/12/2026 (v4 R2 — vòng trước 14/12/2026)
+- **Ngày kiểm chứng:** 21/12/2026 (cập nhật V4 — mốc trước đó: 14/12/2026)
 - **Phạm vi:** 9 màn hình (`/`, `/tong-quan`, `/tuyen-duong`, `/xe`, `/tai-xe`, `/chuyen`, `/don-dat`, `/khach-hang`, `/doanh-thu`) & toàn bộ `src/`
 - **Cổng Production (Cloudflare Pages):** https://vivuviet-frontend-admin.pages.dev/
 
@@ -37,7 +37,7 @@
 | `BUG-ADM-13` | Khóa "Sức chứa" theo `hasSeatLayout` thực của backend | `src/app/(admin)/xe/_utils/map-vehicle.ts` | `src/app/(admin)/xe/_utils/__tests__/map-vehicle.test.ts` | **FIXED & LOCKED** |
 | `BUG-ADM-14` | Cập nhật `lenhSauPhanCong` về "chưa nhận" khi đổi tài xế trên chuyến | `src/app/(admin)/chuyen/_hooks/use-chuyen-board.ts`, `map-trip.ts` | `src/app/(admin)/chuyen/_utils/__tests__/map-trip.test.ts` | **FIXED & LOCKED** |
 | `Audit-Range` | `don-dat-filters-store` tự đảo biên `from > to` trên bộ lọc khởi hành | `src/global-states/don-dat-filters-store.ts` | `src/global-states/__tests__/filters-stores.test.ts` | **FIXED & LOCKED** |
-| `BUG-04` (v4 R2) | Thẻ "Doanh thu thực thu" dùng `collectedRevenue`/`collectedTickets` thay vì `ticketValue`/`tickets`; phụ đề "… vé đã thu" + dòng "Trong đó vé đã hủy: … chờ hoàn" khi `cancelledCollectedRevenue > 0`; mapper API/view-model map `cancelledCollected*` (thiếu → 0) | `src/app/(admin)/doanh-thu/_components/summary-cards.tsx`, `_utils/map-report.ts`, `src/api/doanh-thu/api/{get-revenue-overview,types}.ts` | `summary-cards.collected.test.tsx` (5 case), `map-report.test.ts` (8 case), `get-revenue-overview.test.ts` (2 case) | **FIXED & LOCKED** |
+| `BUG-04` (V4) | Thẻ "Doanh thu thực thu" dùng `collectedRevenue`/`collectedTickets` thay vì `ticketValue`/`tickets`; phụ đề "… vé đã thu" + dòng "Trong đó vé đã hủy: … chờ hoàn" khi `cancelledCollectedRevenue > 0`; mapper API/view-model map `cancelledCollected*` (thiếu → 0) | `src/app/(admin)/doanh-thu/_components/summary-cards.tsx`, `_utils/map-report.ts`, `src/api/doanh-thu/api/{get-revenue-overview,types}.ts` | `summary-cards.collected.test.tsx` (5 case), `map-report.test.ts` (8 case), `get-revenue-overview.test.ts` (2 case) | **FIXED & LOCKED** |
 | `Audit-Toggle` | Công tắc bật/tạm dừng Tuyến khóa double-click qua `updateRoute.isPending` | `use-tuyen-duong-board.ts`, `tuyen-duong-table.tsx` | `src/app/(admin)/tuyen-duong/_components/__tests__/tuyen-duong-table.test.tsx` | **FIXED & LOCKED** |
 
 ---

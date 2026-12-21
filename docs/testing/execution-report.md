@@ -1,6 +1,6 @@
 # Báo Cáo Thực Thi Kiểm Thử — FE Cổng Quản trị (`ViVuViet-frontend-admin`)
 
-- **Ngày thực thi:** 21/12/2026 (vòng v4 R2 — đồng bộ BUG-04; vòng trước 14/12/2026)
+- **Ngày thực thi:** 21/12/2026 (cập nhật V4 — đồng bộ BUG-04; mốc trước đó: 14/12/2026)
 - **Môi trường:** Next.js 16.4.5, React 19.3.0, TypeScript 5, Vitest 3.2.7 + React Testing Library + MSW (`jsdom`, `TZ=Asia/Ho_Chi_Minh`)
 - **Lệnh kiểm chứng tự động:** `TZ=Asia/Ho_Chi_Minh npx vitest run`
 - **Cổng Production (Cloudflare Pages):** https://vivuviet-frontend-admin.pages.dev/
@@ -26,7 +26,7 @@
 | **Route Typegen & TypeScript** | `npx next typegen && npx tsc --noEmit` | **PASS** | 0 lỗi kiểu tĩnh (exit code `0`) — chạy lại 21/12/2026 |
 | **ESLint** | `npm run lint` | **PASS** | 0 errors, 0 warnings (vòng 14/12/2026) |
 | **Production Static Build** | `npm run build` | **PASS** | `next build` exit code `0` (21/12/2026); vòng 14/12/2026: xuất 11/11 static routes (`out/`) |
-| **Regression Coverage** | Đối chiếu [`BUGS.md`](../../BUGS.md) & [`regression-checklist.md`](./regression-checklist.md) | **PASS** | `BUG-ADM-01..14` + `BUG-04` (thẻ thực thu, v4 R2) đã sửa & khóa hồi quy 100% |
+| **Regression Coverage** | Đối chiếu [`BUGS.md`](../../BUGS.md) & [`regression-checklist.md`](./regression-checklist.md) | **PASS** | `BUG-ADM-01..14` + `BUG-04` (thẻ thực thu, V4) đã sửa & khóa hồi quy 100% |
 | **Live Cloudflare Pages + Render BE** | `https://vivuviet-frontend-admin.pages.dev/` ↔ `vivuviet-backend-abq6.onrender.com` | **PASS** | HTTP `200 OK`, kết nối API thực tế qua Render Swagger / CORS ổn định |
 
 ---

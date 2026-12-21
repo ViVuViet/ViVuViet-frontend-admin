@@ -1,6 +1,6 @@
 # Bằng Chứng Kiểm Thử — FE Admin (`ViVuViet-frontend-admin`)
 
-> **Ngày kiểm chứng:** 2026-12-21 (v4 R2 — đồng bộ BUG-04; vòng trước 2026-12-14)  
+> **Ngày kiểm chứng:** 21/12/2026 (cập nhật V4 — đồng bộ BUG-04; mốc trước đó: 14/12/2026)  
 > **Phân hệ:** Cổng Quản trị (`ViVuViet-frontend-admin`)  
 > **Ngăn xếp kiểm thử:** Next.js 16 · React 19 · Vitest 3.2.7 · jsdom · React Testing Library · MSW (`TZ=Asia/Ho_Chi_Minh`)
 
@@ -14,7 +14,7 @@
 | **Route Typegen + TypeScript** | `npx next typegen && npx tsc --noEmit` | **PASS** | `0` lỗi kiểu tĩnh (exit code `0`) — chạy lại 21/12/2026 |
 | **ESLint** | `npm run lint` | **PASS** | `0` errors (`eslint` exit code `0`, vòng 14/12/2026) |
 | **Production Static Build** | `npm run build` | **PASS** | `next build` exit code `0` (21/12/2026) |
-| **Hồi quy (Regression)** | Đối chiếu `BUGS.md` & `docs/testing/test-plan.md` | **PASS** | Đã khóa bằng test cho toàn bộ `BUG-ADM-01..14` + `BUG-04` (thẻ thực thu, v4 R2 — 9 case) |
+| **Hồi quy (Regression)** | Đối chiếu `BUGS.md` & `docs/testing/test-plan.md` | **PASS** | Đã khóa bằng test cho toàn bộ `BUG-ADM-01..14` + `BUG-04` (thẻ thực thu, V4 — 9 case) |
 
 - **ESLint:** `0 errors, 0 warnings`.
 
@@ -54,11 +54,11 @@ $ npm run lint
 > eslint
 ```
 
-### 3.3. Kết quả `TZ=Asia/Ho_Chi_Minh npx vitest run` (99 files / 581 cases — vòng 14/12/2026)
+### 3.3. Kết quả `TZ=Asia/Ho_Chi_Minh npx vitest run` (101 files / 590 cases)
 
 ```text
 $ TZ=Asia/Ho_Chi_Minh npx vitest run
- RUN  v3.2.7 d:/2026.1/CNPM/ViVuViet-frontend-admin
+ RUN  v3.2.7 <workspace>/ViVuViet-frontend-admin
  ✓ src/components/ui/form/__tests__/select.test.tsx (6 tests) 2099ms
    ✓ Select (component) > hiển thị placeholder khi chưa chọn  618ms
    ✓ Select (component) > mở danh sách và chọn một tùy chọn phát onChange  518ms
@@ -209,7 +209,7 @@ $ TZ=Asia/Ho_Chi_Minh npx vitest run
  ✓ src/app/(admin)/chuyen/_utils/__tests__/map-trip.test.ts (16 tests) 34ms
  ✓ src/app/(admin)/khach-hang/_utils/__tests__/map-customer.test.ts (9 tests) 30ms
  ✓ src/global-states/__tests__/company-store.test.ts (4 tests) 20ms
- ✓ src/app/(admin)/doanh-thu/_utils/__tests__/map-report.test.ts (6 tests) 22ms
+ ✓ src/app/(admin)/doanh-thu/_utils/__tests__/map-report.test.ts (8 tests) 17ms
  ✓ src/app/(admin)/xe/_utils/__tests__/xe-form.test.ts (7 tests) 21ms
  ✓ src/app/(admin)/chuyen/_utils/__tests__/chuyen-detail.test.ts (13 tests) 30ms
  ✓ src/app/(admin)/don-dat/_utils/__tests__/map-booking.test.ts (7 tests) 24ms
@@ -227,33 +227,33 @@ $ TZ=Asia/Ho_Chi_Minh npx vitest run
  ✓ src/components/ui/form/__tests__/utils.test.ts (6 tests) 19ms
  ✓ src/utils/__tests__/route-label.test.ts (4 tests) 17ms
  ✓ src/api/__tests__/query-client-registry.test.ts (3 tests) 16ms
- Test Files  99 passed (99)
-      Tests  581 passed (581)
-   Start at  23:23:58
-   Duration  172.16s (transform 105.06s, setup 224.47s, collect 197.84s, tests 72.03s, environment 437.55s, prepare 79.96s)
+ ✓ src/api/doanh-thu/api/__tests__/get-revenue-overview.test.ts (2 tests) 8ms
+ ✓ src/app/(admin)/doanh-thu/_components/__tests__/summary-cards.collected.test.tsx (5 tests) 730ms
+ Test Files  101 passed (101)
+      Tests  590 passed (590)
 ```
 
-### 3.4. Vòng v4 R2 21/12/2026 — gói doanh-thu (W-ANH-05/06)
+### 3.4. Vòng V4 (21/12/2026) — gói doanh-thu
 
 ```text
 $ npm test -- --run 'src/app/(admin)/doanh-thu' src/api/doanh-thu
- RUN  v3.2.7 /Users/phong/hust-bai-tap-or-code/nmCONGNGHEpm/v4/ViVuViet-frontend-admin
+ RUN  v3.2.7 <workspace>/ViVuViet-frontend-admin
 
- ✓ src/api/doanh-thu/api/__tests__/get-revenue-overview.test.ts (2 tests) 10ms
- ✓ src/app/(admin)/doanh-thu/_utils/__tests__/map-recon-detail.test.ts (5 tests) 15ms
- ✓ src/app/(admin)/doanh-thu/_utils/__tests__/map-report.test.ts (8 tests) 13ms
- ✓ src/app/(admin)/doanh-thu/_components/__tests__/recon-detail-modal.test.tsx (2 tests) 356ms
- ✓ src/app/(admin)/doanh-thu/_components/__tests__/summary-cards.collected.test.tsx (5 tests) 419ms
+ ✓ src/api/doanh-thu/api/__tests__/get-revenue-overview.test.ts (2 tests) 8ms
+ ✓ src/app/(admin)/doanh-thu/_utils/__tests__/map-recon-detail.test.ts (5 tests) 13ms
+ ✓ src/app/(admin)/doanh-thu/_utils/__tests__/map-report.test.ts (8 tests) 17ms
+ ✓ src/app/(admin)/doanh-thu/_components/__tests__/recon-detail-modal.test.tsx (2 tests) 516ms
+ ✓ src/app/(admin)/doanh-thu/_components/__tests__/summary-cards.collected.test.tsx (5 tests) 730ms
 
  Test Files  5 passed (5)
       Tests  22 passed (22)
 ```
 
-### 3.5. Vòng v4 R2 21/12/2026 — toàn repo + typegen/tsc + build
+### 3.5. Vòng V4 (21/12/2026) — toàn repo + typegen/tsc + build
 
 ```text
 $ npm test -- --run
- RUN  v3.2.7 /Users/phong/hust-bai-tap-or-code/nmCONGNGHEpm/v4/ViVuViet-frontend-admin
+ RUN  v3.2.7 <workspace>/ViVuViet-frontend-admin
 
  Test Files  101 passed (101)
       Tests  590 passed (590)
@@ -278,6 +278,6 @@ $ npm run build
 ## 4. Liên kết triển khai & tài liệu liên quan
 
 - **Cổng Production (Cloudflare Pages):** https://vivuviet-frontend-admin.pages.dev/
-- **Backend Swagger UI (Render — mở trước 30–60s nếu server sleep):** https://vivuviet-backend-abq6.onrender.com/swagger-ui/index.html
+- **Backend Swagger UI (Render — mở trước 1–2,5 phút nếu server sleep):** https://vivuviet-backend-abq6.onrender.com/swagger-ui/index.html
 - **Kế hoạch & ma trận ca kiểm thử 3 tầng:** [`docs/testing/test-plan.md`](./test-plan.md)
 - **Báo cáo lỗi & Regression Tests:** [`BUGS.md`](../../BUGS.md)
