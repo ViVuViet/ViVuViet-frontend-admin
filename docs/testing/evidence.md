@@ -1,6 +1,6 @@
 # Bằng Chứng Kiểm Thử — FE Admin (`ViVuViet-frontend-admin`)
 
-> **Ngày kiểm chứng:** 2026-12-14  
+> **Ngày kiểm chứng:** 2026-12-21 (v4 R2 — đồng bộ BUG-04; vòng trước 2026-12-14)  
 > **Phân hệ:** Cổng Quản trị (`ViVuViet-frontend-admin`)  
 > **Ngăn xếp kiểm thử:** Next.js 16 · React 19 · Vitest 3.2.7 · jsdom · React Testing Library · MSW (`TZ=Asia/Ho_Chi_Minh`)
 
@@ -10,10 +10,11 @@
 
 | Kiểm tra | Lệnh thực thi | Kết quả | Chi tiết |
 |---|---|---|---|
-| **Automated Tests (Vitest + RTL + MSW)** | `TZ=Asia/Ho_Chi_Minh npx vitest run` | **PASS (100%)** | **99/99 files** · **581/581 cases passed** (`0` fail, `0` skipped) |
-| **Route Typegen + TypeScript** | `npx next typegen && npx tsc --noEmit` | **PASS** | `0` lỗi kiểu tĩnh (exit code `0`) |
-| **ESLint** | `npm run lint` | **PASS** | `0` errors (`eslint` exit code `0`) |
-| **Hồi quy (Regression)** | Đối chiếu `BUGS.md` & `docs/testing/test-plan.md` | **PASS** | Đã khóa bằng test cho toàn bộ `BUG-ADM-01..14` |
+| **Automated Tests (Vitest + RTL + MSW)** | `TZ=Asia/Ho_Chi_Minh npx vitest run` | **PASS (100%)** | **101/101 files** · **590/590 cases passed** (`0` fail, `0` skipped) — chạy lại 21/12/2026 |
+| **Route Typegen + TypeScript** | `npx next typegen && npx tsc --noEmit` | **PASS** | `0` lỗi kiểu tĩnh (exit code `0`) — chạy lại 21/12/2026 |
+| **ESLint** | `npm run lint` | **PASS** | `0` errors (`eslint` exit code `0`, vòng 14/12/2026) |
+| **Production Static Build** | `npm run build` | **PASS** | `next build` exit code `0` (21/12/2026) |
+| **Hồi quy (Regression)** | Đối chiếu `BUGS.md` & `docs/testing/test-plan.md` | **PASS** | Đã khóa bằng test cho toàn bộ `BUG-ADM-01..14` + `BUG-04` (thẻ thực thu, v4 R2 — 9 case) |
 
 - **ESLint:** `0 errors, 0 warnings`.
 
@@ -25,10 +26,10 @@ Số liệu đối chiếu khớp 100% với [`docs/testing/test-plan.md`](./tes
 
 | Tầng kiểm thử | Số file | Số case | Phạm vi bao phủ |
 |---|---:|---:|---|
-| **Functional Test** | 44 | 339 | Logic thuần, validators, formatters, mappers, Zustand stores, `api/types`, pure hooks (không MSW) |
-| **UI Test** | 43 | 195 | Component React thuần (`render` với React Testing Library, không MSW) |
+| **Functional Test** | 45 | 343 | Logic thuần, validators, formatters, mappers, Zustand stores, `api/types`, pure hooks (không MSW) |
+| **UI Test** | 44 | 200 | Component React thuần (`render` với React Testing Library, không MSW) |
 | **Integration Test** | 12 | 47 | Tích hợp MSW/HTTP, Axios interceptors (`401` refresh & retry), session/auth hooks và component kết nối API |
-| **Tổng cộng** | **99** | **581** | **100% Pass (0 fail, 0 skip)** |
+| **Tổng cộng** | **101** | **590** | **100% Pass (0 fail, 0 skip)** |
 
 ---
 
@@ -53,7 +54,7 @@ $ npm run lint
 > eslint
 ```
 
-### 3.3. Kết quả `TZ=Asia/Ho_Chi_Minh npx vitest run` (99 files / 581 cases)
+### 3.3. Kết quả `TZ=Asia/Ho_Chi_Minh npx vitest run` (99 files / 581 cases — vòng 14/12/2026)
 
 ```text
 $ TZ=Asia/Ho_Chi_Minh npx vitest run
@@ -230,6 +231,46 @@ $ TZ=Asia/Ho_Chi_Minh npx vitest run
       Tests  581 passed (581)
    Start at  23:23:58
    Duration  172.16s (transform 105.06s, setup 224.47s, collect 197.84s, tests 72.03s, environment 437.55s, prepare 79.96s)
+```
+
+### 3.4. Vòng v4 R2 21/12/2026 — gói doanh-thu (W-ANH-05/06)
+
+```text
+$ npm test -- --run 'src/app/(admin)/doanh-thu' src/api/doanh-thu
+ RUN  v3.2.7 /Users/phong/hust-bai-tap-or-code/nmCONGNGHEpm/v4/ViVuViet-frontend-admin
+
+ ✓ src/api/doanh-thu/api/__tests__/get-revenue-overview.test.ts (2 tests) 10ms
+ ✓ src/app/(admin)/doanh-thu/_utils/__tests__/map-recon-detail.test.ts (5 tests) 15ms
+ ✓ src/app/(admin)/doanh-thu/_utils/__tests__/map-report.test.ts (8 tests) 13ms
+ ✓ src/app/(admin)/doanh-thu/_components/__tests__/recon-detail-modal.test.tsx (2 tests) 356ms
+ ✓ src/app/(admin)/doanh-thu/_components/__tests__/summary-cards.collected.test.tsx (5 tests) 419ms
+
+ Test Files  5 passed (5)
+      Tests  22 passed (22)
+```
+
+### 3.5. Vòng v4 R2 21/12/2026 — toàn repo + typegen/tsc + build
+
+```text
+$ npm test -- --run
+ RUN  v3.2.7 /Users/phong/hust-bai-tap-or-code/nmCONGNGHEpm/v4/ViVuViet-frontend-admin
+
+ Test Files  101 passed (101)
+      Tests  590 passed (590)
+   Start at  16:10:38
+   Duration  88.51s
+
+$ npx next typegen
+✓ Types generated successfully
+$ npx tsc --noEmit
+(0 errors — exit code 0)
+
+$ npm run build
+(next build — exit code 0)
+   ▲ Next.js 16.4.5 (Turbopack)
+   ✓ Compiled successfully in 817ms
+   ✓ Generating static pages using 7 workers (11/11) in 449ms
+   ○  (Static)  prerendered as static content
 ```
 
 ---
