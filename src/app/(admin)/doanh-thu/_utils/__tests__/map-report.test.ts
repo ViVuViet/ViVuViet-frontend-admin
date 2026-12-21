@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import type { RevenueAnalyticsResponse } from "@/api/doanh-thu/api/types";
 import { makeRevenueReport } from "@/test/fixtures/revenue";
 import { changeVsPrevious, mapRevenueReport } from "../map-report";
 
@@ -86,5 +87,49 @@ describe("mapRevenueReport", () => {
       }),
     );
     expect(report.days.map((day) => day.label)).toEqual(["abc", "2026-01"]);
+  });
+
+  it("map các field thực thu (collected/cancelled-collected) từ analytics", () => {
+    const base = makeRevenueReport();
+    const report = mapRevenueReport(
+      makeRevenueReport({
+        analytics: {
+          ...base.analytics,
+          collectedRevenue: 7_500_000,
+          collectedTickets: 30,
+          cancelledCollectedRevenue: 200_000,
+          cancelledCollectedTickets: 1,
+        },
+      }),
+    );
+
+    expect(report.collectedRevenue).toBe(7_500_000);
+    expect(report.collectedTickets).toBe(30);
+    expect(report.cancelledCollectedRevenue).toBe(200_000);
+    expect(report.cancelledCollectedTickets).toBe(1);
+    expect(report.tickets).toBe(40);
+    expect(report.ticketValue).toBe(10_000_000);
+  });
+
+  it("thiếu field thực thu trong analytics → 0, giữ nguyên KPI dự kiến", () => {
+    const base = makeRevenueReport();
+    const report = mapRevenueReport(
+      makeRevenueReport({
+        analytics: {
+          ...base.analytics,
+          collectedRevenue: undefined,
+          collectedTickets: undefined,
+          cancelledCollectedRevenue: undefined,
+          cancelledCollectedTickets: undefined,
+        } as unknown as RevenueAnalyticsResponse,
+      }),
+    );
+
+    expect(report.collectedRevenue).toBe(0);
+    expect(report.collectedTickets).toBe(0);
+    expect(report.cancelledCollectedRevenue).toBe(0);
+    expect(report.cancelledCollectedTickets).toBe(0);
+    expect(report.tickets).toBe(40);
+    expect(report.ticketValue).toBe(10_000_000);
   });
 });
