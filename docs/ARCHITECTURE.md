@@ -74,3 +74,11 @@ flowchart TD
 | 3 | **Adapter / Pure Mapper Pattern** | Các hàm `mapTrip`, `mapVehicle`, `mapBookingDetail`, `mapCustomerDetail`, `mapDashboardSummary`, `mapReport` tách chuyển đổi DTO Backend sang ViewModel UI, chặn sai lệch timezone/số học (`BUG-ADM-11..14`). | `src/app/(admin)/*/_utils/*.ts` |
 | 4 | **Interceptor & Session Registry** | `interceptor.ts` xử lý cả HTTP `401` lẫn envelope `INVALID_TOKEN`, gọi `getQueryClient()?.clear()` qua `query-client-registry.ts` để tránh rò rỉ dữ liệu giữa phiên. | `src/api/interceptor.ts`, `src/api/query-client-registry.ts` |
 | 5 | **Multi-Tenant Scoped Store** | `useCompanyStore` cung cấp `companyId` tập trung cho mọi hook TanStack Query `/bus-companies/{companyId}/...` và tự xóa khi `logout()`. | `src/global-states/company-store.ts` |
+
+---
+
+## 5. Residual risk & thay đổi v4
+
+- **Token lưu `localStorage` (residual risk):** `src/config/storage/index.ts` đọc/ghi `window.localStorage`; `session-store` lưu `accessToken`, `refreshToken`, `expiresAt` dưới `STORAGE_KEYS.*` (`vvv.auth.*`). Static export (`output: "export"`) không có server BFF để giữ cookie `HttpOnly`, nên token vẫn đọc được bằng JS nếu có XSS/lỗi dependency. Kế hoạch phase sau: chuyển refresh token sang cookie `HttpOnly` + `SameSite` qua backend/BFF, thêm CSP (hiện `next.config.ts` chưa cấu hình header CSP), giữ `endSession()`/`logout()` xóa token + `QueryClient` cache như hiện tại.
+- **Mapping doanh thu v4 (`BUG-04`, 21/12/2026):** thẻ "Doanh thu thực thu" dùng `analytics.collectedRevenue` và thẻ "Vé đã thu" dùng `analytics.collectedTickets` (không dùng `ticketValue`/`tickets` dự kiến). Khi `cancelledCollectedRevenue > 0`, phụ đề thêm dòng "Trong đó vé đã hủy: … chờ hoàn" (dòng chờ hoàn cho vé hủy đã thu); `cancelledCollectedTickets` được map cùng nhưng chưa hiển thị riêng. `map-report.ts` map 4 field từ `report.analytics` (thiếu → 0); "Giá vé trung bình" giữ trên `ticketValue/tickets`.
+- **API contract giữ nguyên:** không thêm endpoint; `GET /bus-companies/{id}/reports/revenue/overview` đọc thêm 2 field `analytics.cancelledCollectedRevenue`/`cancelledCollectedTickets` (mapper default 0). Test khóa hồi quy: `get-revenue-overview.test.ts`, `map-report.test.ts`, `summary-cards.collected.test.tsx`; tổng v4 **101 file / 590 case pass**, `tsc`/`build` 0 lỗi.
