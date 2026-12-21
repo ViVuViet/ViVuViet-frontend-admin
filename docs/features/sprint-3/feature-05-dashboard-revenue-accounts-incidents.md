@@ -47,7 +47,7 @@
    - `useChuyenBoard` sử dụng cờ `sucoSaving` (`startIncidentMutation.isPending || resolveIncidentMutation.isPending`) truyền `submitting` vào cả 2 modal sự cố để chặn double-submit (`BUG-ADM-10`).
 3. **Chất lượng Release Sprint 3 (`BUGS.md`):**
    - Toàn bộ 14 bug `BUG-ADM-01..14` đã được xử lý triệt để và khóa bằng regression test.
-   - Bộ kiểm thử Vitest đạt **99 file / 581 test cases pass 100%**, `tsc --noEmit` và `npm run lint` sạch.
+   - Bộ kiểm thử Vitest đạt **101 file / 590 test cases pass 100%** (v4 R2, 21/12/2026), `tsc --noEmit` và `npm run lint` sạch.
 
 ---
 
@@ -74,4 +74,4 @@
 - [x] Nút làm mới trên Tổng quan gọi lại đúng query `["dashboard-overview", companyId]`; tỉ lệ lấp ghế top tuyến hiển thị đúng `%` (`BUG-ADM-05`, `BUG-ADM-12`).
 - [x] Màn Doanh thu hiển thị đầy đủ biểu đồ kỳ, phân tích theo tuyến và bảng đối soát `expectedRevenue` vs `collectedRevenue` + `driverWage` trong 1 API.
 - [x] Luồng xử lý & đóng sự cố lấy danh sách Admin thật từ Backend và khóa double-submit trong cả 2 modal.
-- [x] Đã phủ Vitest: **99 file / 581 cases** (`use-tong-quan-dashboard.test.tsx`, `map-dashboard.test.ts`, `map-report.test.ts`, `map-recon-detail.test.ts`, `chuyen-suco-xu-ly-modal.test.tsx`, `chuyen-suco-ket-qua-modal.test.tsx`).
+- [x] Đã phủ Vitest: **101 file / 590 cases** (v4 R2, 21/12/2026; `use-tong-quan-dashboard.test.tsx`, `map-dashboard.test.ts`, `map-report.test.ts`, `map-recon-detail.test.ts`, `chuyen-suco-xu-ly-modal.test.tsx`, `chuyen-suco-ket-qua-modal.test.tsx`).

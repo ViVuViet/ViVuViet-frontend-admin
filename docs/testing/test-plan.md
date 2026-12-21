@@ -1,8 +1,8 @@
 # Test plan — Vi Vu Việt Admin (ViVuViet-frontend-admin) — Cổng quản trị
 
 > Theo quy ước kỹ thuật và kiểm thử của dự án. Đã triển khai + chạy **Vitest** (functional + integration +
-> UI component). Kết quả thực thi hiện tại (`npm run test`): **99 file / 581 case pass 100%**
-> (0 fail, đã sửa toàn bộ bug `BUG-ADM-01..14` trong `BUGS.md`).
+> UI component). Kết quả thực thi hiện tại (`npm run test`): **101 file / 590 case pass 100%**
+> (v4 R2 21/12/2026; 0 fail, đã sửa toàn bộ bug `BUG-ADM-01..14` + `BUG-04` trong `BUGS.md`).
 
 ## 1. Mục tiêu & phạm vi
 
@@ -18,10 +18,10 @@
 
 | Tầng kiểm thử | Số file | Số case | Tiêu chí phân loại |
 |---|---:|---:|---|
-| **Functional** | 44 | 339 | Logic thuần: `_utils/*`, `utils/*`, Zustand stores, `api/types`, `api/client/base`, `api/query-client-registry`, `admin-access`, và các hook UI thuần không dùng MSW (`use-date-picker`, `use-select`, `use-time-picker`, `use-modal-behavior`, `use-popover-position`, `use-toast-lifecycle`, `use-reveal`) |
-| **UI** | 43 | 195 | Component React thuần (`render` với RTL, không MSW): `Modal`, `Toast`, `FormField`, `DatePicker`, `Select`, `TimePicker`, `TextArea`, bảng/lọc/modal/drawer của các màn `(admin)/*` & `AuthGate` |
+| **Functional** | 45 | 343 | Logic thuần: `_utils/*`, `utils/*`, Zustand stores, `api/types`, `api/client/base`, `api/query-client-registry`, `admin-access`, và các hook UI thuần không dùng MSW (`use-date-picker`, `use-select`, `use-time-picker`, `use-modal-behavior`, `use-popover-position`, `use-toast-lifecycle`, `use-reveal`) |
+| **UI** | 44 | 200 | Component React thuần (`render` với RTL, không MSW): `Modal`, `Toast`, `FormField`, `DatePicker`, `Select`, `TimePicker`, `TextArea`, bảng/lọc/modal/drawer của các màn `(admin)/*` & `AuthGate` |
 | **Integration** | 12 | 47 | Kiểm thử tích hợp với MSW/HTTP: `interceptor`, `method`, `list-bookings`, `customers`, `use-session-refresh`, `use-session-refresh-loop`, `use-admin-access`, `use-admin-logout`, `use-company-bootstrap`, `use-tong-quan-dashboard`, `login-form`, `don-dat-cancel-modal` |
-| **Tổng cộng** | **99** | **581** | Pass 100% (Vitest + jsdom + RTL + MSW) |
+| **Tổng cộng** | **101** | **590** | Pass 100% (Vitest + jsdom + RTL + MSW) |
 
 ## 2. Tham chiếu
 

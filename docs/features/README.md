@@ -31,4 +31,4 @@ Bộ tài liệu đặc tả kỹ thuật cho **Cổng Quản Trị Nhà Xe (`Vi
 
 | Mã | Tài liệu đặc tả | Màn hình (`src/app/`) | Trọng tâm |
 |---|---|---|---|
-| **Feature 05** (`3.1`, `3.2`, `3.3`) | [feature-05-dashboard-revenue-accounts-incidents.md](sprint-3/feature-05-dashboard-revenue-accounts-incidents.md) | `/(admin)/tong-quan`, `/(admin)/doanh-thu`, `/(admin)/chuyen` | Dashboard 1 API (`BUG-ADM-05`, `BUG-ADM-12`), Đối soát thực thu theo tuyến/chuyến, Xử lý sự cố Admin + `useCompanyAdmins`, **99 file / 581 Vitest cases** pass 100% |
+| **Feature 05** (`3.1`, `3.2`, `3.3`) | [feature-05-dashboard-revenue-accounts-incidents.md](sprint-3/feature-05-dashboard-revenue-accounts-incidents.md) | `/(admin)/tong-quan`, `/(admin)/doanh-thu`, `/(admin)/chuyen` | Dashboard 1 API (`BUG-ADM-05`, `BUG-ADM-12`), Đối soát thực thu theo tuyến/chuyến, Xử lý sự cố Admin + `useCompanyAdmins`, **101 file / 590 Vitest cases** pass 100% (v4 R2, 21/12/2026) |
