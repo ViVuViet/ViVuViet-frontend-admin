@@ -1,11 +1,11 @@
 # Bug report — Vi Vu Việt Admin (ViVuViet-frontend-admin)
 
-> **Cập nhật 2026-12-21 (v4 R2):** sửa `BUG-04` (review v4) — thẻ "Doanh thu thực thu"
+> **Cập nhật 21/12/2026 (V4):** sửa `BUG-04` — thẻ "Doanh thu thực thu"
 > dùng `collectedRevenue`/`collectedTickets` thay vì `ticketValue`/`tickets`.
 > `npm run test` **101 file / 590 case pass**, `npx next typegen && npx tsc --noEmit`
 > sạch (exit 0), `npm run build` exit 0. Chi tiết ở mục 1.5.
 
-> **Cập nhật 2026-12-11 (đợt fix bug):** `npm run test` **99 file / 581 case pass**,
+> **Mốc trước V4 (11/12/2026 — đồng bộ 14/12/2026):** `npm run test` **99 file / 581 case pass**,
 > `npx tsc --noEmit` sạch, `npm run lint` sạch, **không còn case `it.fails`**.
 > Toàn bộ bug `BUG-ADM-05` → `BUG-ADM-14` đã được **sửa trong code** và có
 > **regression test** đi kèm (chi tiết bên dưới). Quy trình kiểm thử hồi quy:
@@ -139,5 +139,5 @@
 ## 5. Lịch sử test
 
 - Đợt bổ sung test component UI/hành vi: **93 file / 563 case pass**, không còn `it.fails` (gồm test cho `src/app/(admin)/{don-dat,khach-hang,tai-xe,tuyen-duong,xe,tong-quan}/_components/` và `src/app/(auth)/_components/`).
-- Đợt fix bug 2026-12-11: thêm regression cho `BUG-ADM-05..14` + các nghi vấn ⇒ **99 file / 581 case pass**, `tsc` + `lint` sạch.
-- Đợt v4 R2 2026-12-21: sửa `BUG-04` (mục 1.5) — thêm `summary-cards.collected.test.tsx` (5 case) + `get-revenue-overview.test.ts` (2 case), mở rộng `map-report.test.ts` lên 8 case ⇒ **101 file / 590 case pass**, `npx next typegen && npx tsc --noEmit` sạch, `npm run build` exit 0.
+- Đợt fix bug 11/12/2026 (mốc 14/12/2026): thêm regression cho `BUG-ADM-05..14` + các nghi vấn ⇒ **99 file / 581 case pass**, `tsc` + `lint` sạch.
+- Đợt V4 (21/12/2026): sửa `BUG-04` (mục 1.5) — thêm `summary-cards.collected.test.tsx` (5 case) + `get-revenue-overview.test.ts` (2 case), mở rộng `map-report.test.ts` lên 8 case ⇒ **101 file / 590 case pass**, `npx next typegen && npx tsc --noEmit` sạch, `npm run build` exit 0.
