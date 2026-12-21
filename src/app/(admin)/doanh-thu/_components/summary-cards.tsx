@@ -38,20 +38,27 @@ export function SummaryCards() {
       ? Math.round(report.ticketValue / report.tickets)
       : 0;
 
+  const collectedSub = report
+    ? `${report.collectedTickets} vé đã thu` +
+      (report.cancelledCollectedRevenue > 0
+        ? ` · Trong đó vé đã hủy: ${formatVND(report.cancelledCollectedRevenue)} chờ hoàn`
+        : "")
+    : EMPTY_SUB;
+
   const cards = [
     {
       label: "Doanh thu thực thu",
       icon: "i-wallet",
       tone: "sky",
-      value: formatVND(report?.ticketValue ?? 0),
-      sub: report?.note || EMPTY_SUB,
+      value: formatVND(report?.collectedRevenue ?? 0),
+      sub: collectedSub,
       change: report?.revenueChange ?? null,
     },
     {
       label: "Vé đã thu",
       icon: "i-ticket",
       tone: "navy",
-      value: String(report?.tickets ?? 0),
+      value: String(report?.collectedTickets ?? 0),
       sub: report
         ? report.actualCollected
           ? "Đã ghi nhận thực thu"

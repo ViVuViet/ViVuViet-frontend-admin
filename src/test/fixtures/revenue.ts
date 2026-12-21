@@ -31,6 +31,8 @@ export function makeRevenueReport(
       collectedTickets: 0,
       collectionRate: 0,
       cancelledTickets: 1,
+      cancelledCollectedRevenue: 0,
+      cancelledCollectedTickets: 0,
       noShowTickets: 0,
       completedTrips: 5,
       departedTrips: 6,
